@@ -1,0 +1,26 @@
+name: Equipment Comparison Elin CI Deploy
+
+on:
+  push:
+    branches: ["*"]
+    paths: ["EquipmentComparison/**"]
+  pull_request_target:
+    paths: ["EquipmentComparison/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/build_plugin_ci.yml
+    secrets: inherit
+    with:
+      plugin_name: EquipmentComparison
+      plugin_path: EquipmentComparison
+      tag_prefix: EC
+      release_name_prefix: "Equipment Comparison"
+      artifact_name_prefix: equipmentcomparison
+      include_cwl: false
+      prerelease: false
