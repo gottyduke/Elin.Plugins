@@ -1,0 +1,16 @@
+{
+  "LangGeneral.ec_carried.text": "已攜帶",
+  "LangGeneral.ec_cycle_both.text": "滾輪 / #1 切換",
+  "LangGeneral.ec_cycle_key.text": "#1 切換",
+  "LangGeneral.ec_cycle_wheel.text": "滾輪切換",
+  "LangGeneral.ec_equipped.text": "已裝備·#1",
+  "LangGeneral.ec_join.text": "#1·#2",
+  "LangGeneral.ec_part_index.text": "#1 #2",
+  "LangGeneral.ec_position.text": "#1/#2",
+  "LangGeneral.ec_prefix.text": "(#1)",
+  "LangGeneral.ec_title.text": "#1 #2",
+  "LangGeneral.ec_replaced.text": "將被替換",
+  "LangGeneral.ec_toggle_off.text": "裝備比較：停用",
+  "LangGeneral.ec_toggle_on.text": "裝備比較：啟用",
+  "LangGeneral.ec_truncated.text": "#1…"
+}

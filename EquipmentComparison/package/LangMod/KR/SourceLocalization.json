@@ -1,0 +1,16 @@
+{
+  "LangGeneral.ec_carried.text": "소지 중",
+  "LangGeneral.ec_cycle_both.text": "휠 / #1 전환",
+  "LangGeneral.ec_cycle_key.text": "#1 전환",
+  "LangGeneral.ec_cycle_wheel.text": "휠 전환",
+  "LangGeneral.ec_equipped.text": "장착 중 · #1",
+  "LangGeneral.ec_join.text": "#1 · #2",
+  "LangGeneral.ec_part_index.text": "#1 #2",
+  "LangGeneral.ec_position.text": "#1/#2",
+  "LangGeneral.ec_prefix.text": "(#1)",
+  "LangGeneral.ec_title.text": "#1 #2",
+  "LangGeneral.ec_replaced.text": "교체 대상",
+  "LangGeneral.ec_toggle_off.text": "장비 비교: 사용 안 함",
+  "LangGeneral.ec_toggle_on.text": "장비 비교: 사용",
+  "LangGeneral.ec_truncated.text": "#1…"
+}
