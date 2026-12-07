@@ -53,5 +53,7 @@
   "LangGeneral.exm_ui_visit_map.text": "{0}\n作者：{1}",
   "LangGeneral.exm_ui_visits.text": "訪問量：{0:N0}",
   "LangGeneral.exm_ui_visits_today.text": "過去 24 小時訪問 {0:N0} 次",
-  "LangGeneral.exm_ui_visits_total.text": "總訪問量：{0:N0}"
+  "LangGeneral.exm_ui_visits_total.text": "總訪問量：{0:N0}",
+  "LangGeneral.exm_ui_gtfo_and_eat_the_pancake.text": "拓展月門已整合至本體。\n你想現在去取消訂閱嗎？",
+  "LangGeneral.exm_ui_gtfo_yes.text": "好的（開啟連結並退出遊戲）"
 }

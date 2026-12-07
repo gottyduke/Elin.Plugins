@@ -53,5 +53,7 @@
   "LangGeneral.exm_ui_visit_map.text": "{0}\n作者：{1}",
   "LangGeneral.exm_ui_visits.text": "访问量：{0:N0}",
   "LangGeneral.exm_ui_visits_today.text": "过去 24 小时访问 {0:N0} 次",
-  "LangGeneral.exm_ui_visits_total.text": "总访问量：{0:N0}"
+  "LangGeneral.exm_ui_visits_total.text": "总访问量：{0:N0}",
+  "LangGeneral.exm_ui_gtfo_and_eat_the_pancake.text": "拓展月门已集成至本体。\n你想现在去取消订阅吗？",
+  "LangGeneral.exm_ui_gtfo_yes.text": "好的（打开链接并退出游戏）"
 }

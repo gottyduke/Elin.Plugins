@@ -1,7 +1,9 @@
 using System.Reflection;
 using BepInEx;
+using Exm.Helper;
 using HarmonyLib;
 using ReflexCLI;
+using UnityEngine;
 #if DEBUG
 using Exm.Components;
 using UnityEngine;
@@ -13,7 +15,7 @@ public static class ModInfo
 {
     public const string Guid = "dk.elinplugins.expandedmoongate";
     public const string Name = "Expanded Moongate Server";
-    public const string Version = "1.2.0";
+    public const string Version = "1.2.1";
 
     public static string BuildVersion => field ??= ExmMod.Assembly.GetName().Version.ToString();
 }
@@ -29,11 +31,16 @@ internal partial class ExmMod : BaseUnityPlugin
     {
         Instance = this;
 
+        if (!GameVersion.IsBelow(0, 23, 365)) {
+            ReportIncompatibleGame();
+            return;
+        }
+
         ExmConfig.Bind();
 
         CommandRegistry.assemblies.Add(Assembly);
 
-        Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), ModInfo.Guid);
+        Harmony.CreateAndPatchAll(Assembly, ModInfo.Guid);
 
         ExmExceptionHandler.SetupExceptionHook();
     }
@@ -42,6 +49,17 @@ internal partial class ExmMod : BaseUnityPlugin
     {
         ExmConfig.InvalidateConfigs();
         ExmConfig.EnableReloadWatcher();
+    }
+
+    private void ReportIncompatibleGame()
+    {
+        // bye
+        Dialog.YesNo("exm_ui_gtfo_and_eat_the_pancake",
+            () => {
+                Application.OpenURL("https://steamcommunity.com/sharedfiles/filedetails/?id=3693889371");
+                CoroutineHelper.Deferred(Application.Quit);
+            },
+            langYes: "exm_ui_gtfo_yes");
     }
 
     #if DEBUG
