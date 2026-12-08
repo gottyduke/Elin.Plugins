@@ -76,7 +76,7 @@ public class MapController(IMapService service) : EClass
         }
 
         var returnPos = pc.pos;
-        userMap.instance = new ZoneInsstanceMoongate {
+        userMap.instance = new ZoneInstanceMoongate {
             uidZone = _zone.uid,
             x = returnPos.x,
             z = returnPos.z,

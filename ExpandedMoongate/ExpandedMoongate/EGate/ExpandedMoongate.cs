@@ -54,12 +54,12 @@ internal partial class ExmMod : BaseUnityPlugin
     private void ReportIncompatibleGame()
     {
         // bye
-        Dialog.YesNo("exm_ui_gtfo_and_eat_the_pancake",
+        CoroutineHelper.Deferred(() => Dialog.YesNo("exm_ui_gtfo_and_eat_the_pancake",
             () => {
                 Application.OpenURL("https://steamcommunity.com/sharedfiles/filedetails/?id=3693889371");
                 CoroutineHelper.Deferred(Application.Quit);
             },
-            langYes: "exm_ui_gtfo_yes");
+            langYes: "exm_ui_gtfo_yes"));
     }
 
     #if DEBUG
