@@ -76,6 +76,8 @@ internal sealed partial class EmMod : BaseUnityPlugin
 
         EmPromptReset.EnablePromptWatcher();
 
+        BaseModManager.SubscribeEvent<GameIOContext>(EVENT.NewGame, MemoryManager.ResetStores);
+
         transform.GetOrCreate<EmScheduler>();
 
         BaseModManager.PublishEvent(EmEvent.EmmersiveReady, EmEvent.ApiLevel);
