@@ -53,6 +53,8 @@ Services are used from top to bottom, and you can reorder them with ↑↓. When
 3. The game's **Chat** key opens the chat box to talk to nearby NPCs. Type `@1 text` to have your first party member say it.
 4. The **AI Talk** switch in the **AI Service** tab turns the AI on or off, and the setting is saved. You can also bind `ToggleKey` in the config (**Mod Config** button).
 5. When no service is usable, NPCs just say their vanilla lines.
+6. The **Character Filter** tab keeps characters out of AI Talk, or with whitelist mode on, lets only the checked ones take part.
+7. Every AI conversation uses tokens. To stop it from starting on its own, turn the **AI Talk** switch off or set `TurnsIdleTrigger` to `-1`. **Preview Request** in the **Debug Panel** tab shows what would be sent without sending it.
 
 ## NPC memory
 

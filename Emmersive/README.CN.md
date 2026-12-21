@@ -12,7 +12,7 @@
 
 * [YKFramework](https://steamcommunity.com/sharedfiles/filedetails/?id=3400020753)
 
-将这俩模组置于 Elin with AI 上方。
+将它置于 Elin with AI 上方。
 
 ## 功能与饼
 
@@ -43,21 +43,27 @@
 
 模型必须能以 JSON 回复（结构化输出或 JSON 模式）。API 密钥在本机加密存储。
 
-服务按列表从上到下使用，可用 ↑↓ 调整顺序。请求遇到服务器错误或频率限制时，会换下一个服务重试（配置项 `Retries`）；超时，以及密钥、模型写错这类错误（HTTP 400/401/403/404）不会重试。失败的服务会暂停 `ServiceCooldown` 秒后再使用。
+服务按列表从上到下使用，可用 ↑↓ 调整顺序。请求遇到服务器错误或频率限制时，会换下一个服务重试（配置项 `Retries`
+）；超时，以及密钥、模型写错这类错误（HTTP 400/401/403/404）不会重试。失败的服务会暂停 `ServiceCooldown` 秒后再使用。
 
 [主流 API 服务设置指南](https://elin-modding.net/zh/articles/100_Mod%20Documentation/Emmersive/API_Setup)
 
 ## 游戏内
 
-1. 附近 NPC（默认 4 格内）说出原版台词时，台词照常显示，AI 会接着写出周围角色的反应。刚说过话的角色会进入冷却（`TurnsCooldown`、`SecondsCooldown`），期间原版台词会被禁用。
+1. 附近 NPC（默认 4 格内）说出原版台词时，台词照常显示，AI 会接着写出周围角色的反应。刚说过话的角色会进入冷却（
+   `TurnsCooldown`、`SecondsCooldown`），期间原版台词会被禁用。
 2. 距上一轮 AI 对话约 12 回合后（`TurnsIdleTrigger`），只要附近有人，就会自动开始新的一轮。
 3. 游戏自带的 **聊天** 键会打开聊天框，输入即可与附近 NPC 交谈。输入 `@1 文本` 可让第 1 位队友说出这句话。
 4. 「AI 服务」页的「AI 对话」开关可随时开启或关闭 AI，开关状态会保存下来。也可以在配置中设置 `ToggleKey` 快捷键（「Mod 配置」按钮）。
 5. 没有可用的服务时，NPC 启用原版台词。
+6. 「角色名单」页可以把角色排除在 AI 对话之外，或者开启白名单模式，只让勾选的角色参与。
+7. 每一轮 AI 对话都会消耗 Token。不想让它自动发起时，可以关掉「AI 对话」开关，或把 `TurnsIdleTrigger` 设为 `-1`
+   。「调试面板」页的「预览请求」可以查看将要发送的内容，不会真的发送。
 
 ## NPC 记忆
 
-记忆默认关闭。在「记忆」页打开「角色记忆」开关（或配置中的 `[Memory] Enabled`）后，重要角色会记住最近的对话。只有在「角色背景」页勾选了「自动总结长期记忆」的角色，才会自动总结长期记忆。在「记忆」页还可以查看、编辑角色的记忆，或手动总结。
+记忆默认关闭。在「记忆」页打开「角色记忆」开关（或配置中的 `[Memory] Enabled`
+）后，重要角色会记住最近的对话。只有在「角色背景」页勾选了「自动总结长期记忆」的角色，才会自动总结长期记忆。在「记忆」页还可以查看、编辑角色的记忆，或手动总结。
 
 ## 自定义提示词
 
@@ -72,6 +78,7 @@
 
 ## 反馈
 
-如有建议或 Bug 报告，请在 Elona Discord 找 @freshcloth，并附上 `Player.log`，路径为 `%USERPROFILE%\AppData\LocalLow\Lafrontier\Elin\Player.log`。
+如有建议或 Bug 报告，请在 Elona Discord 找 @freshcloth，并附上 `Player.log`，路径为
+`%USERPROFILE%\AppData\LocalLow\Lafrontier\Elin\Player.log`。
 
 或者加入 Elin模组讨论群 872068953 。

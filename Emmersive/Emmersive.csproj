@@ -60,6 +60,8 @@
         <EmbeddedResource Include="package\LangMod\EN\Emmersive\SystemPrompt.txt"/>
         <None Remove="package\LangMod\EN\Emmersive\MemoryLexicon.json"/>
         <EmbeddedResource Include="package\LangMod\EN\Emmersive\MemoryLexicon.json"/>
+        <None Remove="package\LangMod\EN\Emmersive\MemoryPrompt.txt"/>
+        <EmbeddedResource Include="package\LangMod\EN\Emmersive\MemoryPrompt.txt"/>
         <None Remove="package\LangMod\EN\Emmersive\MemoryRequest.txt"/>
         <EmbeddedResource Include="package\LangMod\EN\Emmersive\MemoryRequest.txt"/>
         <None Remove="package\LangMod\EN\Emmersive\MemoryUsage.txt"/>
