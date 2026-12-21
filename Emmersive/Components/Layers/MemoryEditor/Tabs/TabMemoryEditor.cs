@@ -30,7 +30,6 @@ internal class TabMemoryEditor : YKLayout<LayerMemoryCreationData>
 
         UIButton? summarize = null;
         summarize = actions.Button("em_ui_summarize_now".lang(), () => Summarize(summarize!).ForgetEx());
-        summarize.GetOrCreate<Image>().color = Color.green;
         summarize.SetInteractableWithAlpha(store.ShortTerm.Any(e => !e.Summarized));
 
         actions.Button("em_ui_clear_memory".lang(), () => UIHelper.ConfirmDanger("em_ui_confirm_clear_memory", () => {
@@ -41,7 +40,7 @@ internal class TabMemoryEditor : YKLayout<LayerMemoryCreationData>
                 }
                 LayerEmmersivePanel.Instance?.Reopen();
             }
-        }, "em_ui_clear_memory")).GetOrCreate<Image>().color = Color.red;
+        }, "em_ui_clear_memory"));
 
         return;
 
@@ -80,7 +79,7 @@ internal class TabMemoryEditor : YKLayout<LayerMemoryCreationData>
 
         foreach (var entry in stm.ToArray()) {
             var line = card.Horizontal();
-            line.Text(entry.Speaker, FontColor.Good);
+            line.Text(entry.Speaker == MemoryManager.PlayerSpeaker ? EClass.pc.NameSimple : entry.Speaker, FontColor.Good);
             line.Spacer(0, 5);
             line.Text(entry.Content, entry.Summarized ? FontColor.Passive : FontColor.DontChange);
             line.FlexWidth();
@@ -88,7 +87,8 @@ internal class TabMemoryEditor : YKLayout<LayerMemoryCreationData>
                 store.ShortTerm.Remove(entry);
                 DestroyImmediate(line.gameObject);
                 header.SetText(StmHeader());
-            }).GetOrCreate<Image>().color = Color.red;
+                card.RebuildLayoutTo<ScrollRect>();
+            });
         }
 
         return;

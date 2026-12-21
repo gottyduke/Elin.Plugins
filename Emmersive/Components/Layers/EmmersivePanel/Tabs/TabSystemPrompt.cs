@@ -4,8 +4,6 @@ using Emmersive.API.Services;
 using Emmersive.Contexts;
 using Emmersive.Helper;
 using Emmersive.LangMod;
-using UnityEngine;
-using UnityEngine.UI;
 using YKF;
 
 namespace Emmersive.Components;
@@ -89,9 +87,9 @@ internal class TabSystemPrompt : TabEmmersiveBase
             row.Button("×", () => {
                 _filters.Remove(input);
                 DestroyImmediate(row.gameObject);
-            }).GetOrCreate<Image>().color = Color.red;
+            });
 
-            return row;
+            return row.ResetScale();
         }
     }
 }

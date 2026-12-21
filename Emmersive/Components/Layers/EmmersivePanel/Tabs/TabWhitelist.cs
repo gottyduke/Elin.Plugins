@@ -51,15 +51,28 @@ internal class TabWhitelist : TabEmmersiveBase
 
             generator.TextFlavor(listName);
 
+            var filter = generator.PlainTextInput("");
+            UIHelper.SetPlaceholder(filter.field, "em_ui_filter_name".lang());
+
             var grid = generator.Grid()
                 .WithConstraintCount(2);
             grid.Fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             grid.Layout.cellSize = FitCell(2);
 
+            List<(Chara Chara, UIButton Toggle)> toggles = [];
             foreach (var chara in charas) {
                 var initial = getInitial(chara);
-                grid.Toggle(chara.Name, initial, value => chara.SetBool(flagKey, value));
+                toggles.Add((chara, grid.Toggle(chara.Name, initial, value => chara.SetBool(flagKey, value))));
             }
+
+            filter.field.onValueChanged.AddListener(text => {
+                var keyword = text.Trim();
+                foreach (var (chara, toggle) in toggles) {
+                    toggle.SetActive(chara.Name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0);
+                }
+
+                grid.RebuildLayoutTo<ScrollRect>();
+            });
         }
 
         string GetModeText()

@@ -54,6 +54,7 @@ internal class TabCharaMemory : TabEmmersiveBase
             .OrderByDescending(s => s.LongTerm.Count + s.ShortTerm.Count)
             .ToList();
 
+        var added = 0;
         foreach (var memory in memories) {
             if (!SceneDirector.FindSameMapChara(memory.Uid, out var chara)) {
                 continue;
@@ -64,9 +65,10 @@ internal class TabCharaMemory : TabEmmersiveBase
             list.Button($"{memory.Name} ({memory.ShortTerm.Count}+{memory.LongTerm.Count})", () => {
                 YK.CreateLayer<LayerMemoryEditor, LayerMemoryCreationData>(new(memory));
             });
+            added++;
         }
 
-        if (memories.Count == 0) {
+        if (added == 0) {
             this.MakeCard().Text("em_ui_no_memories");
         }
     }

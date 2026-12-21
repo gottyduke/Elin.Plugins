@@ -170,8 +170,7 @@ internal class TabAiService : TabEmmersiveBase
             _selectedServiceIndex);
         dropdown.GetOrCreate<LayoutElement>().minWidth = 200f;
 
-        btnGroup.Button("em_ui_add".lang(), () => options[_selectedServiceIndex].Add())
-            .GetOrCreate<Image>().color = Color.green;
+        btnGroup.Button("em_ui_add".lang(), () => options[_selectedServiceIndex].Add());
     }
 
     private void BuildControlRow()
@@ -202,8 +201,7 @@ internal class TabAiService : TabEmmersiveBase
 
         btnGroup.Button("em_ui_config_open".lang(), () => LayerModConfig.Open(ModUtil.GetModPackage(ModInfo.Guid)));
 
-        btnGroup.Button("em_ui_api_guide".lang(), OpenApiGuide)
-            .mainText.supportRichText = true;
+        btnGroup.Button("em_ui_api_guide".lang(), OpenApiGuide);
 
         return;
 
@@ -215,15 +213,13 @@ internal class TabAiService : TabEmmersiveBase
         var guide = this.MakeCard();
         guide.TextLong("em_ui_empty_guide");
         guide.Spacer(5);
-        guide.Button("em_ui_api_guide".lang(), OpenApiGuide)
-            .mainText.supportRichText = true;
+        guide.Button("em_ui_api_guide".lang(), OpenApiGuide);
     }
 
     private void BuildLoadErrorCard(string backup)
     {
         var card = this.MakeCard();
-        card.Layout.GetOrCreate<Image>().color = Color.red;
-        card.TextLong("em_ui_services_load_failed".Loc(backup));
+        card.TextLong("em_ui_services_load_failed".Loc(backup), FontColor.Bad);
         card.Spacer(5);
         card.Button("em_ui_open_folder".lang(), () => {
             Directory.CreateDirectory(backup);
