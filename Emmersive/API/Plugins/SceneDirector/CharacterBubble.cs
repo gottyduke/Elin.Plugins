@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using DG.Tweening;
 using Emmersive.API.ThirdParty;
 using Emmersive.Contexts.Memory;
 using Emmersive.Helper;
@@ -10,6 +11,8 @@ namespace Emmersive.API.Plugins;
 public partial class SceneDirector
 {
     private static readonly Regex _richTextTag = new("<[^>]+>", RegexOptions.Compiled);
+
+    private (TCText? Bubble, int Frame, int Count) _batch;
 
     internal RecentLineGuard RecentLines { get; } = new();
 
@@ -50,8 +53,15 @@ public partial class SceneDirector
         }
 
         CoroutineHelper.Deferred(() => {
+            var popped = 0;
             foreach (var (text, gesture) in segments) {
-                PopText(text, gesture);
+                if (PopText(text, gesture)) {
+                    popped++;
+                }
+            }
+
+            if (popped > 0) {
+                SettleBubbles(chara.HostRenderer, popped);
             }
         }, delay);
 
@@ -59,15 +69,16 @@ public partial class SceneDirector
 
         return;
 
-        void PopText(string text, bool gesture)
+        bool PopText(string text, bool gesture)
         {
             if (chara is not { isDestroyed: false, ExistsOnMap: true }) {
-                return;
+                return false;
             }
 
             var profile = chara.Profile;
-            if (!pc.CanSee(chara)) {
-                return;
+            var feed = profile.UsePopFeed && WidgetFeed.Instance != null ? WidgetFeed.Instance : null;
+            if (!pc.CanSee(chara) || (!typed && feed is null && !chara.HostRenderer.isSynced)) {
+                return false;
             }
 
             Color color;
@@ -84,7 +95,7 @@ public partial class SceneDirector
                 (RecentLines.IsRepeat(chara.uid, clean, gesture, Time.unscaledTime) ||
                  (memory && MemoryManager.Instance.HasRecentTalk(chara, text)))) {
                 EmMod.Debug<SceneDirector>($"dropped repeated line from {chara.NameSimple}: {text}");
-                return;
+                return false;
             }
 
             var line = new SceneLineArgs {
@@ -100,7 +111,7 @@ public partial class SceneDirector
 
             if (line.Suppress || line.Text.IsWhiteSpaceOrNull) {
                 profile.ResetTalkCooldown();
-                return;
+                return false;
             }
 
             if (line.Text != clean) {
@@ -122,21 +133,66 @@ public partial class SceneDirector
                 logText = $"{chara.NameSimple}: {logText}";
             }
 
-            chara.Say(logText);
+            if (chara.ShouldShowMsg) {
+                Msg.Say(logText);
+            }
+
+            Msg.SetColor();
 
             var popText = text.Wrap();
             if (popText.Length > 0 && popText[0] is '@' or '^' or '|') {
                 popText = "​" + popText;
             }
 
-            if (profile.UsePopFeed && WidgetFeed.Instance != null) {
-                WidgetFeed.Instance.SayRaw(chara, popText);
-            } else {
-                chara.HostRenderer.Say(popText, duration: line.Duration);
+            profile.ResetTalkCooldown();
+
+            if (feed is not null) {
+                feed.SayRaw(chara, popText);
+                return false;
             }
 
-            profile.ResetTalkCooldown();
+            if (popText.Length == 0 || !chara.HostRenderer.isSynced) {
+                return false;
+            }
+
+            chara.HostRenderer.Say(popText, duration: line.Duration);
+            return true;
         }
+    }
+
+    internal void SettleBubbles(CardRenderer renderer, int popped)
+    {
+        if (!renderer.isSynced || renderer.GetTC<TCText>() is not { } bubble) {
+            return;
+        }
+
+        var frame = Time.frameCount;
+        var count = _batch.Bubble == bubble && _batch.Frame == frame
+            ? _batch.Count + popped
+            : popped;
+        _batch = (bubble, frame, count);
+
+        var pop = bubble.pop;
+        if (pop is { insert: true, ignoreDestPos: false }) {
+            var items = pop.items;
+            count = Mathf.Min(count, items.Count);
+
+            if (bubble.lastEmo is { } emote && items.IndexOf(emote) is var at && at >= 0 && at < count - 1) {
+                items.RemoveAt(at);
+                items.Insert(count - 1, emote);
+                pop.UpdateDestPos();
+            }
+
+            for (var i = 0; i < count; i++) {
+                var rect = items[i].Rect();
+                DOTween.Kill(rect);
+                rect.anchoredPosition = items[i].destPos;
+            }
+        }
+
+        var anchor = renderer.position;
+        anchor.y += renderer.data.offset.y + renderer.data.size.y + renderer.owner.Pref.heightFix;
+        bubble.OnDraw(ref anchor);
     }
 
     [ElinPostLoad]

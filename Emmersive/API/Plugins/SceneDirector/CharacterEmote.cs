@@ -21,8 +21,16 @@ public partial class SceneDirector
         }
 
         CoroutineHelper.Deferred(() => {
-            if (chara is { isDestroyed: false, ExistsOnMap: true }) {
-                chara.ShowEmo((Emo)emote);
+            if (chara is not { isDestroyed: false, ExistsOnMap: true }) {
+                return;
+            }
+
+            var renderer = chara.renderer;
+            var before = renderer.GetTC<TCText>()?.lastEmo;
+            chara.ShowEmo((Emo)emote, skipSame: false);
+
+            if (renderer.GetTC<TCText>() is { lastEmo: { } shown } && shown != before) {
+                SettleBubbles(renderer, 1);
             }
         }, delay);
 
