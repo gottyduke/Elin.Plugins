@@ -59,6 +59,18 @@ public static class UIHelper
             return layout;
         }
 
+        internal T ResetScale()
+        {
+            foreach (var node in layout.GetComponentsInChildren<YKLayout>(true)) {
+                node.transform.localScale = Vector3.one;
+                foreach (Transform child in node.transform) {
+                    child.localScale = Vector3.one;
+                }
+            }
+
+            return layout;
+        }
+
         public UIInputText AddPair(string idLang, string text)
         {
             var pair = layout.Horizontal();

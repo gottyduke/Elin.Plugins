@@ -45,11 +45,6 @@ internal sealed partial class EmMod
         Debug($"[{typeof(T).Name}] {payload}", caller);
     }
 
-    internal static void Trace<T>(object? payload, [CallerMemberName] string caller = "")
-    {
-        Debug($"[{typeof(T).Name}] {payload}", caller);
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void Warn(object? payload)
     {
@@ -64,24 +59,7 @@ internal sealed partial class EmMod
     internal static void WarnWithPopup<T>(object payload, object? log = null)
     {
         Warn<T>(payload);
-
-        switch (log) {
-            case Exception ex:
-                LogInternal(ex);
-                var exp = ExceptionProfile.GetFromStackTrace(ref ex);
-                exp.CreateAndPop(payload.ToString());
-                break;
-            default: {
-                using var progress = EGui.CreatePopupScoped(() => new(payload.ToTruncateString(150)));
-                if (log is not null) {
-                    LogInternal(log);
-                    progress.Object
-                        .OnHover(p => GUILayout.Label(log.ToTruncateString(450).TruncateAllLines(150), p.GUIStyle));
-                }
-
-                break;
-            }
-        }
+        PopupWithLog(payload, log, null);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -98,7 +76,11 @@ internal sealed partial class EmMod
     internal static void ErrorWithPopup<T>(object payload, object? log = null, [CallerMemberName] string caller = "")
     {
         Error<T>(payload, caller);
+        PopupWithLog(payload, log, _warningColor);
+    }
 
+    private static void PopupWithLog(object payload, object? log, Color? color)
+    {
         switch (log) {
             case Exception ex:
                 LogInternal(ex);
@@ -107,7 +89,7 @@ internal sealed partial class EmMod
                 break;
             default: {
                 using var progress = EGui
-                    .CreatePopupScoped(() => new(payload.ToTruncateString(150), Color: _warningColor));
+                    .CreatePopupScoped(() => new(payload.ToTruncateString(150), Color: color));
                 if (log is not null) {
                     LogInternal(log);
                     progress.Object

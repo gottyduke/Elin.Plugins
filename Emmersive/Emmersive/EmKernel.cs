@@ -26,7 +26,9 @@ public static class EmKernel
     {
         private IKernelBuilder AddExtensionHandler()
         {
-            builder.Services.AddSingleton(new HttpClient(ExtensionRequestHandler.Instance, false));
+            builder.Services.AddSingleton(new HttpClient(ExtensionRequestHandler.Instance, false) {
+                Timeout = TimeSpan.FromSeconds(300),
+            });
             return builder;
         }
 

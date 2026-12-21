@@ -1,4 +1,5 @@
 using System;
+using Emmersive.API.ThirdParty;
 using Emmersive.Components;
 using Emmersive.Contexts;
 using Emmersive.Helper;
@@ -13,7 +14,7 @@ internal class CharaTickerPatch
     [HarmonyPatch(typeof(Chara), nameof(Chara.Tick))]
     internal static void OnPlayerTick(Chara __instance)
     {
-        if (!__instance.IsPC || !EmScheduler.CanMakeRequest) {
+        if (!__instance.IsPC || !EmScheduler.CanMakeRequest || EmScheduler.IsBuffering || !EmAi.IsAvailable) {
             return;
         }
 

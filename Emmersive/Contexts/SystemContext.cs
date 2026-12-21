@@ -10,11 +10,11 @@ public class SystemContext(string promptKey = "Emmersive/SystemPrompt.txt") : Co
     public override object Build()
     {
         var resource = ResourceFetch.GetActiveResource(promptKey);
-        if (!resource.IsEmptyOrNull) {
+        if (!resource.IsWhiteSpaceOrNull) {
             return resource;
         }
 
-        resource = ResourceFetch.GetDefaultResource(promptKey);
+        resource = ResourceFetch.GetBuiltinResource(promptKey);
         ResourceFetch.SetActiveResource(promptKey, resource);
 
         return resource;

@@ -193,21 +193,36 @@ internal static class MemoryRelevance
             return true;
         }
 
-        var significant = MemoryLexicon.Current.SignificantChars;
+        if (HasSignificantDifference(a, b)) {
+            return false;
+        }
 
         if (a.Any(IsCjk) || b.Any(IsCjk)) {
             return Math.Min(na.Length, nb.Length) >= MinFuzzyCjk &&
-                   !significant.Any(c => (a.IndexOf(c) >= 0) != (b.IndexOf(c) >= 0)) &&
                    Jaccard(Bigrams(na), Bigrams(nb)) >= cjkThreshold;
         }
 
         var wordsA = Words(a);
         var wordsB = Words(b);
-        var differing = wordsA.Where(w => !wordsB.Contains(w)).Concat(wordsB.Where(w => !wordsA.Contains(w)));
 
         return Math.Min(wordsA.Count, wordsB.Count) >= MinFuzzyWords &&
-               !differing.Any(w => MemoryLexicon.Current.NegationWords.Contains(w) || w.Any(c => significant.IndexOf(c) >= 0)) &&
                Jaccard(wordsA, wordsB) >= FuzzyWordThreshold;
+    }
+
+    internal static bool HasSignificantDifference(string a, string b)
+    {
+        var significant = MemoryLexicon.Current.SignificantChars;
+
+        if (a.Any(IsCjk) || b.Any(IsCjk)) {
+            return significant.Any(c => (a.IndexOf(c) >= 0) != (b.IndexOf(c) >= 0));
+        }
+
+        var wordsA = Words(a);
+        var wordsB = Words(b);
+
+        return wordsA.Where(w => !wordsB.Contains(w))
+            .Concat(wordsB.Where(w => !wordsA.Contains(w)))
+            .Any(w => MemoryLexicon.Current.NegationWords.Contains(w) || w.Any(c => significant.IndexOf(c) >= 0));
     }
 
     private static string Stem(string w)

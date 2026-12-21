@@ -6,7 +6,6 @@ using Emmersive.Helper;
 using Emmersive.LangMod;
 using EModding.Helper;
 using UnityEngine;
-using UnityEngine.UI;
 using YKF;
 
 namespace Emmersive.Components;
@@ -47,7 +46,6 @@ internal abstract class TabEmmersiveBase : YKLayout<LayerCreationData>
             RelationContext.Clear();
             LayerEmmersivePanel.Instance?.Reopen();
         }, "em_ui_reset"));
-        reset.GetComponent<Image>().color = Color.red;
 
         var custom = new FileInfo(ResourceFetch.CustomFolder + path);
         reset.SetInteractableWithAlpha(custom.Exists);
@@ -59,9 +57,8 @@ internal abstract class TabEmmersiveBase : YKLayout<LayerCreationData>
 
         card.Spacer(5);
 
-        var builtin = PackageIterator.GetFile(path, ModInfo.Guid);
-        if (custom.Exists && builtin is { Exists: true } && builtin.LastWriteTime > custom.LastWriteTime) {
-            card.Text("em_ui_prompt_outdated".Loc(builtin.LastWriteTime.ToString("yyyy-MM-dd")), FontColor.Warning);
+        if (ResourceFetch.IsCustomOutdated(path, out var updated)) {
+            card.Text("em_ui_prompt_outdated".Loc(updated.ToString("yyyy-MM-dd")), FontColor.Warning);
         }
 
         var truncated = ResourceFetch.GetActiveResource(path).Truncate(400);

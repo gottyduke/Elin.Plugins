@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Emmersive.Helper;
 using UnityEngine;
 
 namespace Emmersive.API.Services;
@@ -54,6 +55,28 @@ public class ResourceFetch
         } finally {
             ms?.Dispose();
         }
+    }
+
+    internal static string GetBuiltinResource(ResourceKey key)
+    {
+        var file = PackageIterator.GetFile(key, ModInfo.Guid);
+        var text = file is { Exists: true } ? File.ReadAllText(file.FullName) : "";
+
+        return text.IsWhiteSpaceOrNull ? GetDefaultResource(key) : text;
+    }
+
+    internal static bool IsCustomOutdated(ResourceKey key, out DateTime updated)
+    {
+        updated = default;
+
+        var custom = new FileInfo(CustomFolder + key);
+        var builtin = PackageIterator.GetFile(key, ModInfo.Guid);
+        if (!custom.Exists || builtin is not { Exists: true } || builtin.LastWriteTime <= custom.LastWriteTime) {
+            return false;
+        }
+
+        updated = builtin.LastWriteTime;
+        return File.ReadAllText(custom.FullName) != File.ReadAllText(builtin.FullName);
     }
 
     [ElinPostLoad]

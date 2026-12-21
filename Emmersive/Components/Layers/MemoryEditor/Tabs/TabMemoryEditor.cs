@@ -101,34 +101,49 @@ internal class TabMemoryEditor : YKLayout<LayerMemoryCreationData>
         var card = this.MakeCard();
         var header = card.Horizontal();
         header.Layout.childForceExpandWidth = true;
-        header.Text("em_ui_ltm_header".Loc(store.LongTerm.Count));
+        var title = header.Text(LtmHeader());
+
+        var placeholder = store.LongTerm.Count == 0 ? card.Text("em_ui_no_ltm") : null;
 
         header.Button("em_ui_add_ltm".lang(), () => {
-            store.LongTerm.Add(new() { Fact = "", Importance = 3, GameTime = EClass.world.date.GetRaw() });
-            LayerMemoryEditor.Instance?.Reopen();
+            var fact = new MemoryFact { Fact = "", Importance = 3, GameTime = EClass.world.date.GetRaw() };
+            store.LongTerm.Add(fact);
+
+            if (placeholder != null) {
+                DestroyImmediate(placeholder.gameObject);
+                placeholder = null;
+            }
+
+            AddFactRow(fact).RebuildLayout(true);
+            RefreshLtm();
+
+            GetComponentInParent<ScrollRect>()?.verticalNormalizedPosition = 0f;
         });
 
-        if (store.LongTerm.Count == 0) {
-            card.Text("em_ui_no_ltm");
-            return;
+        foreach (var fact in store.LongTerm.ToArray()) {
+            AddFactRow(fact);
         }
 
-        foreach (var fact in store.LongTerm.ToArray()) {
+        return;
+
+        YKHorizontal AddFactRow(MemoryFact fact)
+        {
             var row = card.Horizontal();
 
             var scoreGroup = row.Horizontal();
+            UIText? score = null;
             scoreGroup.Button("-", () => {
                 fact.Importance = Mathf.Max(1, fact.Importance - 1);
-                LayerMemoryEditor.Instance?.Reopen();
+                score?.SetText($"★{fact.Importance}");
             }).LayoutElement().minWidth = 50f;
 
-            var score = scoreGroup.Text($"★{fact.Importance}", FontColor.Good);
+            score = scoreGroup.Text($"★{fact.Importance}", FontColor.Good);
             score.LayoutElement().minWidth = 50f;
             score.alignment = TextAnchor.MiddleCenter;
 
             scoreGroup.Button("+", () => {
                 fact.Importance = Mathf.Min(5, fact.Importance + 1);
-                LayerMemoryEditor.Instance?.Reopen();
+                score.SetText($"★{fact.Importance}");
             }).LayoutElement().minWidth = 50f;
 
             var input = row.PlainTextInput(fact.Fact, 0);
@@ -139,8 +154,25 @@ internal class TabMemoryEditor : YKLayout<LayerMemoryCreationData>
 
             row.Button("×", () => {
                 store.LongTerm.Remove(fact);
-                LayerMemoryEditor.Instance?.Reopen();
-            }).GetOrCreate<Image>().color = Color.red;
+                DestroyImmediate(row.gameObject);
+
+                if (store.LongTerm.Count == 0) {
+                    placeholder = card.Text("em_ui_no_ltm");
+                    placeholder.transform.localScale = Vector3.one;
+                }
+
+                RefreshLtm();
+            });
+
+            return row.ResetScale();
         }
+
+        void RefreshLtm()
+        {
+            title.SetText(LtmHeader());
+            card.RebuildLayoutTo<ScrollRect>();
+        }
+
+        string LtmHeader() => "em_ui_ltm_header".Loc(store.LongTerm.Count);
     }
 }

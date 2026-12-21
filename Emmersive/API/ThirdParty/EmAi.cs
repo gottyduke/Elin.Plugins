@@ -4,7 +4,6 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Emmersive.API.Exceptions;
 using Emmersive.API.Services;
 using Emmersive.ChatProviders;
 using Emmersive.Components;
@@ -109,32 +108,25 @@ public static class EmAi
 
         RequestReport OnFailure(Exception ex)
         {
-            switch (ex) {
-                case SchedulerDryRunException:
-                    activity.SetStatus(EmActivity.StatusType.Unknown);
+            switch (RequestFailure.Classify(ex, ct, activity)) {
+                case RequestFailure.Kind.DryRun:
                     EmScheduler.RestoreFromDryRun();
                     return RequestReport.Fail(RequestStatus.DryRun, "Dry run, request was not sent.", provider.Id);
-                case OperationCanceledException when ct.IsCancellationRequested:
-                    activity.SetStatus(EmActivity.StatusType.Failed);
+                case RequestFailure.Kind.Cancelled:
                     return RequestReport.Fail(RequestStatus.Cancelled, "Request was cancelled.", provider.Id);
-                case OperationCanceledException: {
-                    activity.SetStatus(EmActivity.StatusType.Timeout);
-                    var timeout = provider is ChatProviderBase chat
-                        ? chat.TimeoutSeconds
-                        : EmConfig.Policy.Timeout.Value;
-                    var reason = "em_ui_err_timeout".Loc(timeout);
+                case RequestFailure.Kind.Timeout: {
+                    var reason = "em_ui_err_timeout".Loc(RequestFailure.TimeoutOf(provider));
                     provider.MarkUnavailable(reason);
                     return RequestReport.Fail(RequestStatus.Timeout, "Request timed out.", provider.Id, reason);
                 }
-                case HttpOperationException { StatusCode: HttpStatusCode.BadRequest }:
-                    activity.SetStatus(EmActivity.StatusType.Failed);
+                case RequestFailure.Kind.Http when ex is HttpOperationException { StatusCode: HttpStatusCode.BadRequest } http
+                                                   && !RequestFailure.IsRetryable(http):
                     return Fail(RequestStatus.HttpError, RequestFailure.Describe(ex, provider));
-                default: {
-                    activity.SetStatus(EmActivity.StatusType.Failed);
+                case var kind: {
                     var reason = RequestFailure.Describe(ex, provider);
                     provider.MarkUnavailable(reason);
 
-                    return Fail(ex is HttpOperationException ? RequestStatus.HttpError : RequestStatus.Failed, reason);
+                    return Fail(kind == RequestFailure.Kind.Http ? RequestStatus.HttpError : RequestStatus.Failed, reason);
                 }
             }
         }

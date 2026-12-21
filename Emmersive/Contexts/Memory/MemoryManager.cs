@@ -7,7 +7,6 @@ using Cysharp.Threading.Tasks;
 using Emmersive.API;
 using Emmersive.API.Services;
 using Emmersive.API.ThirdParty;
-using Emmersive.ChatProviders;
 using Emmersive.Components;
 using Emmersive.Helper;
 using Emmersive.LangMod;
@@ -145,6 +144,11 @@ public sealed class MemoryManager
         Instance._heardTriggers.Clear();
     }
 
+    internal static void ResetStores(GameIOContext context)
+    {
+        Stores = null!;
+    }
+
     [ElinPreSave]
     private static void DropBlankFacts(GameIOContext context)
     {
@@ -179,7 +183,7 @@ public sealed class MemoryManager
                 return false;
             }
 
-            var chara = EClass.game.cards.Find(store.Uid);
+            var chara = EClass.game.cards.Find(store.Uid) ?? EClass._map.charas.Find(c => c.uid == store.Uid);
             if (chara is null) {
                 LastSummarizeError = "em_ui_sum_failed".lang();
                 return false;
@@ -209,7 +213,8 @@ public sealed class MemoryManager
             if (!report.Success) {
                 EmMod.Warn<MemoryManager>($"summarization failed for {store.Name}: {report.ErrorReason}");
                 LastSummarizeError = report.Status == RequestStatus.Timeout
-                    ? "em_ui_sum_timeout".Loc(GetTimeout(report.ProviderId))
+                    ? "em_ui_sum_timeout".Loc(RequestFailure.TimeoutOf(
+                        ApiPoolSelector.Instance.Providers.FirstOrDefault(p => p.Id == report.ProviderId)))
                     : "em_ui_sum_failed".lang();
                 return false;
             }
@@ -260,13 +265,6 @@ public sealed class MemoryManager
         }
 
         return true;
-
-        static float GetTimeout(string? providerId)
-        {
-            return ApiPoolSelector.Instance.Providers.FirstOrDefault(p => p.Id == providerId) is ChatProviderBase chat
-                ? chat.TimeoutSeconds
-                : EmConfig.Policy.Timeout.Value;
-        }
 
         static string RequestTemplate()
         {
@@ -328,6 +326,10 @@ public sealed class MemoryManager
     {
         if (a == b) {
             return true;
+        }
+
+        if (MemoryRelevance.HasSignificantDifference(a, b)) {
+            return false;
         }
 
         if (Math.Min(a.Length, b.Length) >= 6 &&

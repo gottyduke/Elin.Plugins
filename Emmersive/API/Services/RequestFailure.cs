@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
+using System.Threading;
+using Emmersive.API.Exceptions;
 using Emmersive.ChatProviders;
 using Emmersive.Helper;
 using Emmersive.LangMod;
@@ -14,14 +16,42 @@ namespace Emmersive.API.Services;
 
 internal static class RequestFailure
 {
+    internal static Kind Classify(Exception ex, CancellationToken token, EmActivity activity)
+    {
+        var kind = ex switch {
+            SchedulerDryRunException => Kind.DryRun,
+            FormatException => Kind.Format,
+            OperationCanceledException when token.IsCancellationRequested => Kind.Cancelled,
+            OperationCanceledException => Kind.Timeout,
+            HttpOperationException => Kind.Http,
+            _ => Kind.Other,
+        };
+
+        activity.SetStatus(kind switch {
+            Kind.DryRun => EmActivity.StatusType.Unknown,
+            Kind.Timeout => EmActivity.StatusType.Timeout,
+            _ => EmActivity.StatusType.Failed,
+        });
+
+        return kind;
+    }
+
+    internal static float TimeoutOf(IChatProvider? provider)
+    {
+        return provider is ChatProviderBase chat ? chat.TimeoutSeconds : EmConfig.Policy.Timeout.Value;
+    }
+
     internal static string Describe(Exception ex, IChatProvider? provider = null)
     {
         ex = Unwrap(ex);
 
         switch (ex) {
+            case HttpOperationException http when IsConnectionFailure(http):
+                return Unreachable(provider);
             case HttpOperationException http:
                 return http.StatusCode switch {
                     HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "em_ui_err_auth".lang(),
+                    HttpStatusCode.PaymentRequired => "em_ui_err_payment".lang(),
                     HttpStatusCode.NotFound => "em_ui_err_not_found".lang(),
                     (HttpStatusCode)429 => "em_ui_err_quota".lang(),
                     HttpStatusCode.BadRequest when http.ResponseContent?.Contains("response_format",
@@ -30,6 +60,7 @@ internal static class RequestFailure
                     HttpStatusCode.BadRequest when ServerMessage(http.ResponseContent) is { } message
                         => "em_ui_err_bad_request".Loc(message),
                     null or 0 => Unreachable(provider),
+                    >= HttpStatusCode.InternalServerError => "em_ui_err_server".Loc((int)http.StatusCode),
                     { } code => "em_ui_err_generic".Loc((int)code),
                 };
             case HttpRequestException or SocketException or WebException or TimeoutException or OperationCanceledException:
@@ -69,10 +100,20 @@ internal static class RequestFailure
 
     internal static bool IsRetryable(HttpOperationException http)
     {
-        return http.StatusCode is not (HttpStatusCode.BadRequest or
-            HttpStatusCode.Unauthorized or
-            HttpStatusCode.Forbidden or
-            HttpStatusCode.NotFound);
+        return IsConnectionFailure(http) ||
+               http.StatusCode is not (HttpStatusCode.BadRequest or
+                   HttpStatusCode.Unauthorized or
+                   HttpStatusCode.Forbidden or
+                   HttpStatusCode.NotFound);
+    }
+
+    private static bool IsConnectionFailure(HttpOperationException http)
+    {
+        return http is {
+            StatusCode: HttpStatusCode.BadRequest,
+            ResponseContent: null,
+            InnerException: HttpRequestException or SocketException or WebException,
+        };
     }
 
     internal static Exception Unwrap(Exception ex)
@@ -82,5 +123,15 @@ internal static class RequestFailure
         }
 
         return ex;
+    }
+
+    internal enum Kind
+    {
+        DryRun,
+        Cancelled,
+        Timeout,
+        Format,
+        Http,
+        Other,
     }
 }

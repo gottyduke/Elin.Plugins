@@ -71,10 +71,6 @@ public sealed class ApiPoolSelector : IAIServiceSelector
 
         context.Save("active_providers", _providers);
 
-        foreach (var provider in _providers) {
-            provider.SaveProviderParam();
-        }
-
         context.SaveUncompressed("service_count", ChatProviderBase.ServiceCount);
     }
 

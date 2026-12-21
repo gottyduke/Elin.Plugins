@@ -19,6 +19,7 @@ public sealed class CharaMemoryStore
     private const float RecencyWeight = 0.5f;
     private const float RecencyDecayPerDay = 0.95f;
     private const float LegacyRecency = 0.3f;
+    private const int MinSummarizeBatch = 3;
 
     private static readonly object _entryTimeLock = new();
     private static long _lastEntryTicks;
@@ -43,6 +44,7 @@ public sealed class CharaMemoryStore
 
     public bool ShouldSummarize =>
         ShortTerm.Count >= EmConfig.Memory.MaxStmEntries.Value * EmConfig.Memory.SummarizeThresholdPercentage.Value &&
+        ShortTerm.Count(e => !e.Summarized) >= MinSummarizeBatch &&
         (DateTime.UtcNow - LastSummarized).TotalSeconds > EmConfig.Memory.SummarizeThresholdSeconds.Value;
 
     public bool IsEmpty => ShortTerm.Count == 0 && LongTerm.Count == 0;

@@ -36,7 +36,7 @@ public class RecentActionContext : ContextProviderBase
 
         var logs = new List<string>(depth);
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        var memoryEnabled = EmConfig.Memory.Enabled.Value;
+        var memoryEnabled = EmConfig.Memory.Enabled.Value && !IsDisabled("npc_memories");
         string? current = null;
 
         while (lastIndex >= _indexSinceStart && logs.Count < depth) {

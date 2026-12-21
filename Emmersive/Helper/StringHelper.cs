@@ -45,8 +45,6 @@ public static class StringHelper
 
         public string Wrap(int segments = 7, int segmentsCjk = 14)
         {
-            input = input.TrimNewLines().Replace("\n", "").Trim();
-
             var units = SplitWrapUnits(input);
             if (units.Count == 0) {
                 return "";
@@ -116,24 +114,30 @@ public static class StringHelper
         var word = new StringBuilder();
         var wordSpace = false;
         var space = false;
+        var lineBreak = false;
 
         foreach (var c in text) {
             if (char.IsWhiteSpace(c)) {
                 FlushWord();
-                space = true;
+                if (c is '\n' or '\r') {
+                    lineBreak = true;
+                } else {
+                    space = true;
+                }
+
                 continue;
             }
 
             if (GetCjkKind(c) is { } kind) {
                 FlushWord();
-                units.Add(new(c.ToString(), kind, space));
-                space = false;
+                units.Add(new(c.ToString(), kind, space || (lineBreak && units is [.., { Kind: WrapKind.Word }])));
+                space = lineBreak = false;
                 continue;
             }
 
             if (word.Length == 0) {
-                wordSpace = space;
-                space = false;
+                wordSpace = space || lineBreak;
+                space = lineBreak = false;
             }
 
             word.Append(c);

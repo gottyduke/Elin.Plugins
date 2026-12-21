@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Emmersive.API.Plugins;
+using Emmersive.API.ThirdParty;
 using Emmersive.Helper;
 using UnityEngine.UI;
 
@@ -50,15 +51,22 @@ internal class EmTalkTrigger : EClass
 
                 SceneDirector.Instance.DoPopText(chara.uid, text, 0f, 0f, isPlayer, true);
 
-                if (canRequest) {
-                    // trigger immediately
-                    EmScheduler.OnTalkTrigger(new() {
-                        Chara = chara,
-                        Trigger = text,
-                        IsPlayer = isPlayer,
-                        AlreadyShown = true,
-                    });
+                if (!canRequest) {
+                    return;
                 }
+
+                if (!EmAi.IsAvailable) {
+                    EmNotices.HintNoService();
+                    return;
+                }
+
+                // trigger immediately
+                EmScheduler.OnTalkTrigger(new() {
+                    Chara = chara,
+                    Trigger = text,
+                    IsPlayer = isPlayer,
+                    AlreadyShown = true,
+                });
             },
             Dialog.InputType.None);
 

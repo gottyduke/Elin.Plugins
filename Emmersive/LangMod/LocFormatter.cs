@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
-using Emmersive.Helper;
 using EModding.Helper.Runtime.Exceptions;
 using Debug = UnityEngine.Debug;
 
@@ -57,11 +56,7 @@ public static class LocFormatter
     {
         public string Loc(params object?[] args)
         {
-            var lang = Lang.isBuiltin
-                ? row.text_L.IsEmptyOrNull && !row.text.IsEmptyOrNull ? row.text : row.text_L
-                : Lang.isJP
-                    ? row.text_JP
-                    : row.text;
+            var lang = row.id.lang();
             if (args.Length == 0) {
                 return lang;
             }

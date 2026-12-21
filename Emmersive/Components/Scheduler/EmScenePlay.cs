@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using Emmersive.API;
-using Emmersive.API.Exceptions;
 using Emmersive.API.Plugins;
 using Emmersive.API.Services;
 using Emmersive.API.ThirdParty;
-using Emmersive.ChatProviders;
 using Emmersive.Contexts;
 using Emmersive.Contexts.Memory;
 using Emmersive.Helper;
@@ -27,13 +25,19 @@ public partial class EmScheduler
     [ConsoleCommand("test_current")]
     public static void RequestScenePlayImmediate(Chara? focus = null)
     {
-        if (!CheckSceneRequest(Mode == SchedulerMode.DryRun)) {
+        var dryRun = Mode == SchedulerMode.DryRun;
+        if (!CheckSceneRequest(dryRun)) {
             RestoreFromDryRun();
             return;
         }
 
         focus ??= pc;
         var nearby = NearbyCharaContext.GetNearbyChara(focus);
+        if (nearby.Count == 0 && !dryRun) {
+            EmMod.Popup<EmScheduler>("em_ui_no_nearby".Loc(EmConfig.Context.NearbyRadius.Value));
+            return;
+        }
+
         var builder = BuildSceneContext(focus, nearby, null);
 
         builder.IsManual = true;
@@ -113,8 +117,9 @@ public partial class EmScheduler
         var acquired = false;
 
         try {
-            await semaphore.WaitAsync(UniTasklet.SceneCts.Token).ConfigureAwait(false);
+            await semaphore.WaitAsync(UniTasklet.SceneCts.Token);
             acquired = true;
+            await UniTask.SwitchToMainThread();
 
             if (contextBuilder.IsManual && !dryRun) {
                 EmMod.Popup<EmScheduler>("em_ui_scene_sent".lang());
@@ -152,6 +157,11 @@ public partial class EmScheduler
         var kernel = EmKernel.Kernel ?? EmKernel.RebuildKernel();
         var apiPool = ApiPoolSelector.Instance;
 
+        if (!apiPool.HasAnyAvailableServices()) {
+            EmMod.Debug<EmScheduler>("no service available, scene request dropped");
+            return;
+        }
+
         if (contextBuilder.Build() is not { } args) {
             EmMod.Debug<EmScheduler>("game not started, scene request dropped");
             return;
@@ -170,7 +180,7 @@ public partial class EmScheduler
                 return;
             }
 
-            if (await PlayOnceAsync(kernel, context, provider, contextBuilder.ShownLines) == PlayResult.Done) {
+            if (await PlayOnceAsync(kernel, context, provider, contextBuilder) == PlayResult.Done) {
                 return;
             }
 
@@ -183,11 +193,11 @@ public partial class EmScheduler
     private static async UniTask<PlayResult> PlayOnceAsync(Kernel kernel,
                                                            ChatHistory context,
                                                            IChatProvider provider,
-                                                           IReadOnlyCollection<string>? shownLines)
+                                                           ContextBuilder scene)
     {
         using var activity = EmActivity.StartNew(provider.Id);
 
-        var timeout = provider is ChatProviderBase chat ? chat.TimeoutSeconds : EmConfig.Policy.Timeout.Value;
+        var timeout = RequestFailure.TimeoutOf(provider);
         var token = UniTasklet.SceneCts.Token;
         var zone = _zone;
 
@@ -219,8 +229,12 @@ public partial class EmScheduler
 
             activity.SetStatus(EmActivity.StatusType.Completed);
 
-            var sceneEnd = SceneDirector.Instance.Execute(response.Content!, shownLines);
+            var sceneEnd = SceneDirector.Instance.Execute(response.Content!, scene.ShownLines);
             played = true;
+
+            if (sceneEnd <= 0f && scene.IsManual) {
+                EmMod.Popup<EmScheduler>("em_ui_scene_empty".lang());
+            }
 
             pc.Profile.ResetTalkCooldown();
             GlobalCooldown = sceneEnd + EmConfig.Policy.GlobalRequestCooldown.Value;
@@ -250,13 +264,11 @@ public partial class EmScheduler
 
         PlayResult OnFailure(Exception ex)
         {
-            switch (ex) {
-                case SchedulerDryRunException:
+            switch (RequestFailure.Classify(ex, token, activity)) {
+                case RequestFailure.Kind.DryRun:
                     dryRun = true;
-                    activity.SetStatus(EmActivity.StatusType.Unknown);
-                    return PlayResult.Done;
-                case FormatException:
-                    activity.SetStatus(EmActivity.StatusType.Failed);
+                    break;
+                case RequestFailure.Kind.Format:
                     EmMod.Warn<EmScheduler>(ex.Message);
 
                     if (DateTime.UtcNow - _lastParsePopup > TimeSpan.FromSeconds(60)) {
@@ -264,24 +276,22 @@ public partial class EmScheduler
                         EmMod.WarnWithPopup<EmScheduler>("em_ui_scene_parse_failed".lang());
                     }
 
-                    return PlayResult.Done;
-                case OperationCanceledException when token.IsCancellationRequested:
-                    activity.SetStatus(EmActivity.StatusType.Failed);
-                    return PlayResult.Done;
-                case OperationCanceledException:
-                    activity.SetStatus(EmActivity.StatusType.Timeout);
+                    break;
+                case RequestFailure.Kind.Cancelled:
+                    break;
+                case RequestFailure.Kind.Timeout:
                     MarkUnavailable("em_ui_scene_timeout".Loc(timeout));
-                    return PlayResult.Done;
-                case HttpOperationException http:
-                    activity.SetStatus(EmActivity.StatusType.Failed);
-                    MarkUnavailable(RequestFailure.Describe(http, provider));
-                    return RequestFailure.IsRetryable(http) ? PlayResult.Retry : PlayResult.Done;
+                    break;
+                case RequestFailure.Kind.Http:
+                    MarkUnavailable(RequestFailure.Describe(ex, provider));
+                    return RequestFailure.IsRetryable((HttpOperationException)ex) ? PlayResult.Retry : PlayResult.Done;
                 default:
-                    activity.SetStatus(EmActivity.StatusType.Failed);
                     MarkUnavailable(RequestFailure.Describe(ex, provider));
                     DebugThrow.Void(ex);
-                    return PlayResult.Done;
+                    break;
             }
+
+            return PlayResult.Done;
         }
 
         void MarkUnavailable(string reason)

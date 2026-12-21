@@ -7,17 +7,14 @@ using Emmersive.API.ThirdParty;
 using Emmersive.Components;
 using Emmersive.Helper;
 using Emmersive.LangMod;
-using UnityEngine;
 using UnityEngine.UI;
 using YKF;
-using Object = UnityEngine.Object;
 
 namespace Emmersive.ChatProviders;
 
 public abstract partial class ChatProviderBase : ILayoutProvider
 {
     private UIInputText? _aliasInput;
-    private Image? _cardImage;
     private UIInputText? _endpointInput;
     private UIText? _hintText;
     private UIText? _idText;
@@ -38,15 +35,13 @@ public abstract partial class ChatProviderBase : ILayoutProvider
     public void OnLayout(YKLayout layout)
     {
         var card = layout.MakeCard();
-        _cardImage = card.Layout.GetOrCreate<Image>();
 
         var header = card.Horizontal();
         header.Layout.childForceExpandWidth = true;
 
         _idText = header.Text(Alias);
 
-        header.Button("em_ui_reload".lang(), () => LayerEmmersivePanel.Instance?.Reopen())
-            .GetComponent<Image>().color = Color.yellow;
+        header.Button("em_ui_reload".lang(), () => LayerEmmersivePanel.Instance?.Reopen());
 
         card.Spacer(5);
 
@@ -91,8 +86,8 @@ public abstract partial class ChatProviderBase : ILayoutProvider
         controlGroup.Button("em_ui_remove".lang(), () => UIHelper.ConfirmDanger("em_ui_confirm_remove_service", () => {
             ApiPoolSelector.Instance.RemoveService(this);
             EmKernel.RebuildKernel();
-            Object.DestroyImmediate(card.transform.parent.gameObject);
-        }, "em_ui_remove")).GetOrCreate<Image>().color = Color.red;
+            LayerEmmersivePanel.Instance?.Reopen();
+        }, "em_ui_remove"));
     }
 
     public virtual void OnLayoutConfirm()
@@ -172,12 +167,8 @@ public abstract partial class ChatProviderBase : ILayoutProvider
 
     private void RefreshStatus()
     {
-        var available = IsAvailable;
-        _cardImage?.color = available ? Color.cyan : Color.red;
-
         if (_idText != null) {
-            _idText.SetText(Alias, available ? FontColor.Good : FontColor.Bad);
-            _idText.fontSize *= 2;
+            _idText.SetText(Alias, IsAvailable ? FontColor.Good : FontColor.Bad);
         }
 
         if (_statsText == null) {
@@ -265,6 +256,7 @@ public abstract partial class ChatProviderBase : ILayoutProvider
                 File.Move(from, to);
             } catch (Exception ex) {
                 EmMod.Warn<IChatProvider>($"[{Id}] failed to move params file {from}: {ex.Message}");
+                this.SaveProviderParam();
             }
         }
     }

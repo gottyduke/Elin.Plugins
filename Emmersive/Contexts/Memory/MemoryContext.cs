@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Emmersive.API.Services;
 using Emmersive.Components;
 using Emmersive.Helper;
 
@@ -78,7 +79,7 @@ public sealed class MemoryContext : ContextProviderBase
             return null;
         }
 
-        var usage = new SystemContext("Emmersive/MemoryUsage.txt").Build().ToString();
+        var usage = ResourceFetch.GetActiveResource("Emmersive/MemoryUsage.txt");
         if (!usage.IsWhiteSpaceOrNull) {
             result["usage"] = usage;
         }
@@ -126,12 +127,12 @@ public sealed class MemoryContext : ContextProviderBase
 
         for (var i = talks.Count - 1; i >= 0; i--) {
             var talk = talks[i];
-            var similar = result.FindIndex(t => t.Content == talk.Content ||
-                                                (t.Speaker == talk.Speaker &&
-                                                 MemoryManager.IsContentSimilar(t.Content, talk.Content)));
+            var similar = result.FindIndex(t => t.Speaker == talk.Speaker &&
+                                                MemoryManager.IsContentSimilar(t.Content, talk.Content));
             if (similar < 0) {
                 result.Add(talk);
-            } else if (talk.Content.Length > result[similar].Content.Length) {
+            } else if (talk.Content.Length > result[similar].Content.Length &&
+                       talk.Content.Contains(result[similar].Content, StringComparison.Ordinal)) {
                 result[similar] = talk;
             }
         }
