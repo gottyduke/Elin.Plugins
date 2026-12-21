@@ -9,7 +9,7 @@ namespace Emmersive;
 
 internal partial class EmConfig
 {
-    private const EmConfigVersion CurrentVersion = EmConfigVersion.V4;
+    private const EmConfigVersion CurrentVersion = EmConfigVersion.V5;
 
     private static readonly Debouncer _reloadDebounce = new(0.3f);
     private static string? _savedByMod;
@@ -24,6 +24,11 @@ internal partial class EmConfig
     internal static void Reload()
     {
         EmMod.Instance.Config.Reload();
+        ResetSemaphore();
+    }
+
+    private static void ResetSemaphore()
+    {
         var concurrent = Policy.ConcurrentRequests.Value;
         EmScheduler.Semaphore = new(concurrent, concurrent);
     }
@@ -51,7 +56,7 @@ internal partial class EmConfig
         config.SaveOnConfigSet = true;
         _savedByMod = File.ReadAllText(config.ConfigFilePath);
 
-        EmMod.Popup<EmConfig>("em_ui_config_reset".Loc(CurrentVersion, backup), 10f);
+        EmMod.Popup<EmConfig>("em_ui_config_reset".Loc(backup), 10f);
     }
 
     internal static void InvalidateConfigs()
@@ -68,7 +73,17 @@ internal partial class EmConfig
         }
 
         context.SaveUncompressed("config_version", CurrentVersion);
-        Reset();
+
+        if (version < EmConfigVersion.V4) {
+            Reset();
+            return;
+        }
+
+        if (Scene.MinimalReactionDelay.Value <= 0f) {
+            Scene.MinimalReactionDelay.Value = (float)Scene.MinimalReactionDelay.DefaultValue;
+        }
+
+        Policy.Verbose.Value = (bool)Policy.Verbose.DefaultValue;
     }
 
     internal static void EnableReloadWatcher()
@@ -110,5 +125,6 @@ internal partial class EmConfig
         V2, // 0.9.4 beta
         V3, // 0.9.5 beta
         V4, // 0.10.0 beta
+        V5, // 0.11.6 beta
     }
 }

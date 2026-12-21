@@ -54,6 +54,7 @@ internal partial class EmConfig
                 "最多同时进行几个 AI 请求（1–5）\n" +
                 "一般保持 1 即可，调高会增加 Token 消耗",
                 new AcceptableValueRange<int>(1, 5)));
+        Policy.ConcurrentRequests.SettingChanged += (_, _) => ResetSemaphore();
 
         Policy.GlobalRequestCooldown = config.Bind(
             "RuntimePolicy",
