@@ -1,4 +1,4 @@
-// Elin Runtime MCP bridge. Generated from bridge/src by `node build.mjs`, do not edit.
+// Elin Runtime MCP bridge 1.1.0. Generated from bridge/src by `node build.mjs`, do not edit.
 // Third-party licenses: THIRD-PARTY-NOTICES.txt next to this file.
 import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);
 var __defProp = Object.defineProperty;
@@ -9,9 +9,9 @@ var __export = (target, all) => {
 
 // src/index.ts
 import * as fs2 from "node:fs";
-import * as os from "node:os";
+import * as os2 from "node:os";
 import * as path2 from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // node_modules/.pnpm/@modelcontextprotocol+server@2.1.0/node_modules/@modelcontextprotocol/server/dist/chunk-Br0eD_fh.mjs
 var __create = Object.create;
@@ -778,10 +778,10 @@ function cached(getter) {
 function nullish(input2) {
   return input2 === null || input2 === void 0;
 }
-function cleanRegex(source) {
-  const start = source.startsWith("^") ? 1 : 0;
-  const end = source.endsWith("$") ? source.length - 1 : source.length;
-  return source.slice(start, end);
+function cleanRegex(source2) {
+  const start = source2.startsWith("^") ? 1 : 0;
+  const end = source2.endsWith("$") ? source2.length - 1 : source2.length;
+  return source2.slice(start, end);
 }
 function floatSafeRemainder(val, step) {
   const ratio = val / step;
@@ -849,28 +849,28 @@ function putProp(target, key, value) {
   else
     target[key] = value;
 }
-function mirrorShape(target, source, keys, wrap) {
-  const raw = sourceShape(source);
+function mirrorShape(target, source2, keys, wrap) {
+  const raw = sourceShape(source2);
   for (const key of keys) {
     const desc = Object.getOwnPropertyDescriptor(raw, key);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
       deferProp(target, key, () => {
-        const value = source._zod.def.shape[key];
+        const value = source2._zod.def.shape[key];
         return wrap ? wrap(value, key) : value;
       });
     } else
       putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
   }
 }
-function mirrorProps(target, source) {
-  for (const key of Reflect.ownKeys(source)) {
-    const desc = Object.getOwnPropertyDescriptor(source, key);
+function mirrorProps(target, source2) {
+  for (const key of Reflect.ownKeys(source2)) {
+    const desc = Object.getOwnPropertyDescriptor(source2, key);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target, key, () => source[key]);
+      deferProp(target, key, () => source2[key]);
     else
       putProp(target, key, desc.value);
   }
@@ -2083,8 +2083,8 @@ var creditCard = /^\d(?:[ -]?\d){11,18}$/;
 var currencyCode = /^(?:AED|AFN|ALL|AMD|AOA|ARS|AUD|AWG|AZN|BAM|BBD|BDT|BHD|BIF|BMD|BND|BOB|BOV|BRL|BSD|BTN|BWP|BYN|BZD|CAD|CDF|CHE|CHF|CHW|CLF|CLP|CNY|COP|COU|CRC|CUP|CVE|CZK|DJF|DKK|DOP|DZD|EGP|ERN|ETB|EUR|FJD|FKP|GBP|GEL|GHS|GIP|GMD|GNF|GTQ|GYD|HKD|HNL|HTG|HUF|IDR|ILS|INR|IQD|IRR|ISK|JMD|JOD|JPY|KES|KGS|KHR|KMF|KPW|KRW|KWD|KYD|KZT|LAK|LBP|LKR|LRD|LSL|LYD|MAD|MDL|MGA|MKD|MMK|MNT|MOP|MRU|MUR|MVR|MWK|MXN|MXV|MYR|MZN|NAD|NGN|NIO|NOK|NPR|NZD|OMR|PAB|PEN|PGK|PHP|PKR|PLN|PYG|QAR|RON|RSD|RUB|RWF|SAR|SBD|SCR|SDG|SEK|SGD|SHP|SLE|SOS|SRD|SSP|STN|SVC|SYP|SZL|THB|TJS|TMT|TND|TOP|TRY|TTD|TWD|TZS|UAH|UGX|USD|USN|UYI|UYU|UYW|UZS|VED|VES|VND|VUV|WST|XAD|XAF|XAG|XAU|XBA|XBB|XBC|XBD|XCD|XCG|XDR|XOF|XPD|XPF|XPT|XSU|XTS|XUA|XXX|YER|ZAR|ZMW|ZWG)$/;
 var iban = /^[A-Z]{2}(?!00|01|99)\d{2}[A-Z0-9]{11,30}$/;
 var dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
-function anchor(source) {
-  return new RegExp(`^${source}$`);
+function anchor(source2) {
+  return new RegExp(`^${source2}$`);
 }
 var date = /* @__PURE__ */ anchor(dateSource);
 function timeSource(args) {
@@ -2322,8 +2322,8 @@ var $ZodCheckMaxSize = /* @__PURE__ */ $constructor("$ZodCheckMaxSize", (inst, d
   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasSize);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
-    const size = input2.size;
-    if (size <= def.maximum)
+    const size2 = input2.size;
+    if (size2 <= def.maximum)
       return;
     payload.issues.push({
       origin: getSizableOrigin(input2),
@@ -2342,8 +2342,8 @@ var $ZodCheckMinSize = /* @__PURE__ */ $constructor("$ZodCheckMinSize", (inst, d
   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasSize);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
-    const size = input2.size;
-    if (size >= def.minimum)
+    const size2 = input2.size;
+    if (size2 >= def.minimum)
       return;
     payload.issues.push({
       origin: getSizableOrigin(input2),
@@ -2362,10 +2362,10 @@ var $ZodCheckSizeEquals = /* @__PURE__ */ $constructor("$ZodCheckSizeEquals", (i
   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasSize);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
-    const size = input2.size;
-    if (size === def.size)
+    const size2 = input2.size;
+    if (size2 === def.size)
       return;
-    const tooBig = size > def.size;
+    const tooBig = size2 > def.size;
     payload.issues.push({
       origin: getSizableOrigin(input2),
       ...tooBig ? { code: "too_big", maximum: def.size } : { code: "too_small", minimum: def.size },
@@ -3520,12 +3520,12 @@ function handleCatchall(proms, input2, payload, ctx, def, inst, abortEarly) {
   const t = _catchall.def.type;
   const optin = _catchall.optin;
   const optout = _catchall.optout;
-  let seen = 0;
+  let seen2 = 0;
   for (const key in input2) {
-    if (abortEarly && payload.issues.length !== seen) {
-      if (aborted(payload, seen))
+    if (abortEarly && payload.issues.length !== seen2) {
+      if (aborted(payload, seen2))
         break;
-      seen = payload.issues.length;
+      seen2 = payload.issues.length;
     }
     if (keySet.has(key))
       continue;
@@ -3614,12 +3614,12 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const proms = [];
     const shape = value.shape;
     const abortEarly = ctx?.abortEarly;
-    let seen = payload.issues.length;
+    let seen2 = payload.issues.length;
     for (const key of value.allKeys) {
-      if (abortEarly && payload.issues.length !== seen) {
-        if (aborted(payload, seen))
+      if (abortEarly && payload.issues.length !== seen2) {
+        if (aborted(payload, seen2))
           break;
-        seen = payload.issues.length;
+        seen2 = payload.issues.length;
       }
       if (key === "__proto__")
         continue;
@@ -4159,12 +4159,12 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
     if (def.rest && !itemAborted) {
       let i = items.length - 1;
       const rest = input2.slice(items.length);
-      let seen = payload.issues.length;
+      let seen2 = payload.issues.length;
       for (const el of rest) {
-        if (abortEarly && payload.issues.length !== seen) {
-          if (aborted(payload, seen))
+        if (abortEarly && payload.issues.length !== seen2) {
+          if (aborted(payload, seen2))
             break;
-          seen = payload.issues.length;
+          seen2 = payload.issues.length;
         }
         i++;
         const result = def.rest._zod.run({ value: el, issues: [] }, ctx);
@@ -4394,12 +4394,12 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
     const proms = [];
     payload.value = memo3 ? memo3.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
     const abortEarly = ctx?.abortEarly;
-    let seen = payload.issues.length;
+    let seen2 = payload.issues.length;
     for (const [key, value] of input2) {
-      if (abortEarly && payload.issues.length !== seen) {
-        if (aborted(payload, seen))
+      if (abortEarly && payload.issues.length !== seen2) {
+        if (aborted(payload, seen2))
           break;
-        seen = payload.issues.length;
+        seen2 = payload.issues.length;
       }
       const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
       const valueResult = def.valueType._zod.run({ value, issues: [] }, ctx);
@@ -4464,12 +4464,12 @@ var $ZodSet = /* @__PURE__ */ $constructor("$ZodSet", (inst, def) => {
     const proms = [];
     payload.value = memo3 ? memo3.alloc(inst, payload, /* @__PURE__ */ new Set(), ctx) : /* @__PURE__ */ new Set();
     const abortEarly = ctx?.abortEarly;
-    let seen = payload.issues.length;
+    let seen2 = payload.issues.length;
     for (const item of input2) {
-      if (abortEarly && payload.issues.length !== seen) {
-        if (aborted(payload, seen))
+      if (abortEarly && payload.issues.length !== seen2) {
+        if (aborted(payload, seen2))
           break;
-        seen = payload.issues.length;
+        seen2 = payload.issues.length;
       }
       const result = def.valueType._zod.run({ value: item, issues: [] }, ctx);
       if (result instanceof Promise) {
@@ -4558,9 +4558,9 @@ var $ZodTransform = /* @__PURE__ */ $constructor("$ZodTransform", (inst, def) =>
     }
     const _out = def.transform(payload.value, payload);
     if (ctx.async) {
-      const output2 = _out instanceof Promise ? _out : Promise.resolve(_out);
-      return output2.then((output3) => {
-        payload.value = output3;
+      const output3 = _out instanceof Promise ? _out : Promise.resolve(_out);
+      return output3.then((output4) => {
+        payload.value = output4;
         return payload;
       });
     }
@@ -4907,11 +4907,11 @@ var $ZodTemplateLiteral = /* @__PURE__ */ $constructor("$ZodTemplateLiteral", (i
   const regexParts = [];
   for (const part of def.parts) {
     if (typeof part === "object" && part !== null) {
-      const source = partPattern(part);
-      if (!source) {
+      const source2 = partPattern(part);
+      if (!source2) {
         throw new Error(`Invalid template literal part, no pattern found: ${[...part._zod.traits].shift()}`);
       }
-      regexParts.push(cleanRegex(source));
+      regexParts.push(cleanRegex(source2));
     } else if (part === null || primitiveTypes.has(typeof part)) {
       regexParts.push(escapeRegex(`${part}`));
     } else {
@@ -5010,12 +5010,12 @@ var $ZodFunction = /* @__PURE__ */ $constructor("$ZodFunction", (inst, def) => {
       output: inst._def.output
     });
   };
-  inst.output = (output2) => {
+  inst.output = (output3) => {
     const F = inst.constructor;
     return new F({
       type: "function",
       input: inst._def.input,
-      output: output2
+      output: output3
     });
   };
   return inst;
@@ -13037,9 +13037,9 @@ function withParser(schema, parser) {
     installCompiledUserMethods(clone2, schema, parser);
   return clone2;
 }
-function installCompiledUserMethods(target, source, parser) {
+function installCompiledUserMethods(target, source2, parser) {
   const targetAny = target;
-  const sourceAny = source;
+  const sourceAny = source2;
   if (typeof sourceAny.safeParse === "function") {
     const originalSafeParse = sourceAny.safeParse;
     targetAny.safeParse = (data, params) => {
@@ -15141,11 +15141,11 @@ function _minSize(minimum, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _size(size, params) {
+function _size(size2, params) {
   return new $ZodCheckSizeEquals({
     check: "size_equals",
     ...normalizeParams(params),
-    size
+    size: size2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -15634,10 +15634,10 @@ function _stringFormat(Class2, format2, fnOrRegex, _params = {}) {
 
 // node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
-  for (const source of sources) {
-    for (const key of Reflect.ownKeys(source)) {
-      if (Object.prototype.propertyIsEnumerable.call(source, key)) {
-        assignProp(target, key, source[key]);
+  for (const source2 of sources) {
+    for (const key of Reflect.ownKeys(source2)) {
+      if (Object.prototype.propertyIsEnumerable.call(source2, key)) {
+        assignProp(target, key, source2[key]);
       }
     }
   }
@@ -15680,14 +15680,14 @@ function handleUnrepresentable(schema, ctx, json2, params, message) {
 function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
   var _a3;
   const def = schema._zod.def;
-  const seen = ctx.seen.get(schema);
-  if (seen) {
-    seen.count++;
+  const seen2 = ctx.seen.get(schema);
+  if (seen2) {
+    seen2.count++;
     const isCycle = _params.schemaPath.includes(schema);
     if (isCycle) {
-      seen.cycle = _params.path;
+      seen2.cycle = _params.path;
     }
-    return seen.schema;
+    return seen2.schema;
   }
   const result = { schema: {}, count: 1, cycle: void 0, path: _params.path };
   ctx.seen.set(schema, result);
@@ -15777,12 +15777,12 @@ function extractDefs(ctx, schema) {
     if (entry[1].schema.$ref) {
       return;
     }
-    const seen = entry[1];
+    const seen2 = entry[1];
     const { ref, defId } = makeURI(entry);
-    seen.def = { ...seen.schema };
+    seen2.def = { ...seen2.schema };
     if (defId)
-      seen.defId = defId;
-    const schema2 = seen.schema;
+      seen2.defId = defId;
+    const schema2 = seen2.schema;
     for (const key in schema2) {
       delete schema2[key];
     }
@@ -15790,16 +15790,16 @@ function extractDefs(ctx, schema) {
   };
   if (ctx.cycles === "throw") {
     for (const entry of ctx.seen.entries()) {
-      const seen = entry[1];
-      if (seen.cycle) {
-        throw new Error(`Cycle detected: #/${seen.cycle?.join("/")}/<root>
+      const seen2 = entry[1];
+      if (seen2.cycle) {
+        throw new Error(`Cycle detected: #/${seen2.cycle?.join("/")}/<root>
 
 Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`);
       }
     }
   }
   for (const entry of ctx.seen.entries()) {
-    const seen = entry[1];
+    const seen2 = entry[1];
     if (schema === entry[0]) {
       extractToDef(entry);
       continue;
@@ -15816,11 +15816,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       extractToDef(entry);
       continue;
     }
-    if (seen.cycle) {
+    if (seen2.cycle) {
       extractToDef(entry);
       continue;
     }
-    if (seen.count > 1) {
+    if (seen2.count > 1) {
       if (ctx.reused === "ref") {
         extractToDef(entry);
       }
@@ -15882,7 +15882,7 @@ function foldObjects(members2) {
         const part = other.properties?.[key] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
-        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
+        if (!parts.some((seen2) => JSON.stringify(seen2) === JSON.stringify(part)))
           parts.push(part);
       }
       const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
@@ -15900,7 +15900,7 @@ function foldObjects(members2) {
     const constraints = [];
     for (const object2 of objects) {
       const constraint = undeclaredConstraint(object2);
-      if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
+      if (constraint && !constraints.some((seen2) => JSON.stringify(seen2) === JSON.stringify(constraint)))
         constraints.push(constraint);
     }
     if (constraints.length === 1)
@@ -15942,13 +15942,13 @@ function finalize(ctx, schema) {
   if (!root)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
   const flattenRef = (zodSchema) => {
-    const seen = ctx.seen.get(zodSchema);
-    if (seen.ref === null)
+    const seen2 = ctx.seen.get(zodSchema);
+    if (seen2.ref === null)
       return;
-    const schema2 = seen.def ?? seen.schema;
+    const schema2 = seen2.def ?? seen2.schema;
     const _cached = { ...schema2 };
-    const ref = seen.ref;
-    seen.ref = null;
+    const ref = seen2.ref;
+    seen2.ref = null;
     if (ref) {
       flattenRef(ref);
       const refSeen = ctx.seen.get(ref);
@@ -16000,7 +16000,7 @@ function finalize(ctx, schema) {
     ctx.override({
       zodSchema,
       jsonSchema: schema2,
-      path: seen.path ?? []
+      path: seen2.path ?? []
     });
   };
   if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
@@ -16016,8 +16016,8 @@ function finalize(ctx, schema) {
       rewrite();
     if (ctx.intersections.length) {
       const carriers = /* @__PURE__ */ new Map();
-      for (const seen of ctx.seen.values()) {
-        for (const json2 of [seen.schema, seen.def]) {
+      for (const seen2 of ctx.seen.values()) {
+        for (const json2 of [seen2.schema, seen2.def]) {
           const allOf = json2?.allOf;
           if (!Array.isArray(allOf))
             continue;
@@ -16057,11 +16057,11 @@ function finalize(ctx, schema) {
   const defs = ctx.external?.defs ?? {};
   if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
     for (const entry of ctx.seen.entries()) {
-      const seen = entry[1];
-      if (seen.def && seen.defId) {
-        if (seen.def.id === seen.defId)
-          delete seen.def.id;
-        assignProp(defs, seen.defId, seen.def);
+      const seen2 = entry[1];
+      if (seen2.def && seen2.defId) {
+        if (seen2.def.id === seen2.defId)
+          delete seen2.def.id;
+        assignProp(defs, seen2.defId, seen2.def);
       }
     }
   }
@@ -16675,8 +16675,8 @@ function rewriteKeyNames(ctx) {
   }
   const rewrites = /* @__PURE__ */ new Map();
   for (const record2 of pendingRecords.get(ctx) ?? []) {
-    const seen = ctx.seen.get(record2);
-    const names = (seen?.def ?? seen?.schema)?.propertyNames;
+    const seen2 = ctx.seen.get(record2);
+    const names = (seen2?.def ?? seen2?.schema)?.propertyNames;
     if (!names || names === true || rewrites.has(names))
       continue;
     const rewritten = stringifyKeyNames(bySchema, names, /* @__PURE__ */ new Set());
@@ -16739,9 +16739,9 @@ var recordProcessor = (schema, ctx, _json, params) => {
 var nullableProcessor = (schema, ctx, json2, params) => {
   const def = schema._zod.def;
   const inner = processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
+  const seen2 = ctx.seen.get(schema);
   if (ctx.target === "openapi-3.0") {
-    seen.ref = def.innerType;
+    seen2.ref = def.innerType;
     json2.nullable = true;
   } else {
     json2.anyOf = [inner, { type: "null" }];
@@ -16750,8 +16750,8 @@ var nullableProcessor = (schema, ctx, json2, params) => {
 var nonoptionalProcessor = (schema, ctx, _json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = def.innerType;
 };
 var UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
 function serializeDefaultValue(value, schema, ctx, json2, params) {
@@ -16770,8 +16770,8 @@ function serializeDefaultValue(value, schema, ctx, json2, params) {
 var defaultProcessor = (schema, ctx, json2, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = def.innerType;
   const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
   if (value !== UNREPRESENTABLE_DEFAULT)
     json2.default = value;
@@ -16779,8 +16779,8 @@ var defaultProcessor = (schema, ctx, json2, params) => {
 var prefaultProcessor = (schema, ctx, json2, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = def.innerType;
   if (ctx.io !== "input")
     return;
   const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
@@ -16790,8 +16790,8 @@ var prefaultProcessor = (schema, ctx, json2, params) => {
 var catchProcessor = (schema, ctx, json2, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = def.innerType;
   let catchValue;
   try {
     catchValue = def.catchValue(void 0);
@@ -16806,33 +16806,33 @@ var pipeProcessor = (schema, ctx, _json, params) => {
   const inIsTransform = def.in._zod.traits.has("$ZodTransform");
   const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
   processSchema(innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = innerType;
 };
 var readonlyProcessor = (schema, ctx, json2, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = def.innerType;
   json2.readOnly = true;
 };
 var promiseProcessor = (schema, ctx, _json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = def.innerType;
 };
 var optionalProcessor = (schema, ctx, _json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = def.innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = def.innerType;
 };
 var lazyProcessor = (schema, ctx, _json, params) => {
   const innerType = schema._zod.innerType;
   processSchema(innerType, ctx, params);
-  const seen = ctx.seen.get(schema);
-  seen.ref = innerType;
+  const seen2 = ctx.seen.get(schema);
+  seen2.ref = innerType;
 };
 var allProcessors = {
   string: stringProcessor,
@@ -18394,8 +18394,8 @@ var ZodFile = /* @__PURE__ */ $constructor("ZodFile", (inst, def) => {
   $ZodFile.init(inst, def);
   ZodType.init(inst, def);
   inst._zod.processJSONSchema = (ctx, json2, params) => fileProcessor(inst, ctx, json2, params);
-  inst.min = (size, params) => inst.check(_minSize(size, params));
-  inst.max = (size, params) => inst.check(_maxSize(size, params));
+  inst.min = (size2, params) => inst.check(_minSize(size2, params));
+  inst.max = (size2, params) => inst.check(_maxSize(size2, params));
   inst.mime = (types, params) => inst.check(_mime(Array.isArray(types) ? types : [types], params));
 });
 function file(params) {
@@ -18424,14 +18424,14 @@ var ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
         payload.issues.push(util_exports.issue(_issue));
       }
     };
-    const output2 = def.transform(payload.value, payload);
-    if (output2 instanceof Promise) {
-      return output2.then((output3) => {
-        payload.value = output3;
+    const output3 = def.transform(payload.value, payload);
+    if (output3 instanceof Promise) {
+      return output3.then((output4) => {
+        payload.value = output4;
         return payload;
       });
     }
-    payload.value = output2;
+    payload.value = output3;
     return payload;
   };
 });
@@ -18945,7 +18945,7 @@ function checkObjectGuards(objectSchema, guards) {
   });
   return guard.pipe(objectSchema);
 }
-function canonicalKey(value, seen) {
+function canonicalKey(value, seen2) {
   if (value === null)
     return "z";
   const type = typeof value;
@@ -18955,14 +18955,14 @@ function canonicalKey(value, seen) {
     const raw = String(value);
     return `${type[0]}${raw.length}:${raw}`;
   }
-  if (seen.has(value))
+  if (seen2.has(value))
     return null;
-  seen.add(value);
+  seen2.add(value);
   try {
     if (Array.isArray(value)) {
       const parts2 = [];
       for (const item of value) {
-        const key = canonicalKey(item, seen);
+        const key = canonicalKey(item, seen2);
         if (key === null)
           return null;
         parts2.push(key);
@@ -18972,14 +18972,14 @@ function canonicalKey(value, seen) {
     const keys = Object.keys(value).sort();
     const parts = [];
     for (const k of keys) {
-      const key = canonicalKey(value[k], seen);
+      const key = canonicalKey(value[k], seen2);
       if (key === null)
         return null;
       parts.push(`${k.length}:${k}=${key}`);
     }
     return `o${parts.length}:{${parts.join(",")}}`;
   } finally {
-    seen.delete(value);
+    seen2.delete(value);
   }
 }
 var SCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
@@ -28025,12 +28025,12 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     buffer.length = 0;
     return true;
   }
-  function consumeHextets(buffer, address, output2) {
+  function consumeHextets(buffer, address, output3) {
     if (buffer.length) {
       const hex3 = stringArrayToHexStripped(buffer);
       if (hex3 !== "") address.push(hex3);
       else {
-        output2.error = true;
+        output3.error = true;
         return false;
       }
       buffer.length = 0;
@@ -28039,7 +28039,7 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   }
   function getIPV6(input2) {
     let tokenCount = 0;
-    const output2 = {
+    const output3 = {
       error: false,
       address: "",
       zone: ""
@@ -28054,27 +28054,27 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
       if (cursor === "[" || cursor === "]") continue;
       if (cursor === ":") {
         if (endipv6Encountered === true) endIpv6 = true;
-        if (!consume(buffer, address, output2)) break;
+        if (!consume(buffer, address, output3)) break;
         if (++tokenCount > 7) {
-          output2.error = true;
+          output3.error = true;
           break;
         }
         if (i > 0 && input2[i - 1] === ":") endipv6Encountered = true;
         address.push(":");
         continue;
       } else if (cursor === "%") {
-        if (!consume(buffer, address, output2)) break;
+        if (!consume(buffer, address, output3)) break;
         consume = consumeIsZone;
       } else {
         buffer.push(cursor);
         continue;
       }
     }
-    if (buffer.length) if (consume === consumeIsZone) output2.zone = buffer.join("");
+    if (buffer.length) if (consume === consumeIsZone) output3.zone = buffer.join("");
     else if (endIpv6) address.push(buffer.join(""));
     else address.push(stringArrayToHexStripped(buffer));
-    output2.address = address.join("");
-    return output2;
+    output3.address = address.join("");
+    return output3;
   }
   function normalizeIPv6(host) {
     if (findToken(host, ":") < 2) return {
@@ -28106,16 +28106,16 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   }
   function removeDotSegments(path3) {
     let input2 = path3;
-    const output2 = [];
+    const output3 = [];
     let nextSlash = -1;
     let len = 0;
     while (len = input2.length) {
       if (len === 1) if (input2 === ".") break;
       else if (input2 === "/") {
-        output2.push("/");
+        output3.push("/");
         break;
       } else {
-        output2.push(input2);
+        output3.push(input2);
         break;
       }
       else if (len === 2) {
@@ -28127,14 +28127,14 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
           }
         } else if (input2[0] === "/") {
           if (input2[1] === "." || input2[1] === "/") {
-            output2.push("/");
+            output3.push("/");
             break;
           }
         }
       } else if (len === 3) {
         if (input2 === "/..") {
-          if (output2.length !== 0) output2.pop();
-          output2.push("/");
+          if (output3.length !== 0) output3.pop();
+          output3.push("/");
           break;
         }
       }
@@ -28156,21 +28156,21 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
           } else if (input2[2] === ".") {
             if (input2[3] === "/") {
               input2 = input2.slice(3);
-              if (output2.length !== 0) output2.pop();
+              if (output3.length !== 0) output3.pop();
               continue;
             }
           }
         }
       }
       if ((nextSlash = input2.indexOf("/", 1)) === -1) {
-        output2.push(input2);
+        output3.push(input2);
         break;
       } else {
-        output2.push(input2.slice(0, nextSlash));
+        output3.push(input2.slice(0, nextSlash));
         input2 = input2.slice(nextSlash);
       }
     }
-    return output2.join("");
+    return output3.join("");
   }
   function normalizeComponentEncoding(component, esc2) {
     const func = esc2 !== true ? escape : unescape;
@@ -29214,25 +29214,25 @@ var require_ref = /* @__PURE__ */ __commonJSMin(((exports) => {
     function callSyncRef() {
       cxt.result((0, code_1.callValidateCode)(cxt, v, passCxt), () => addEvaluatedFrom(v), () => addErrorsFrom(v));
     }
-    function addErrorsFrom(source) {
-      const errs = (0, codegen_1._)`${source}.errors`;
+    function addErrorsFrom(source2) {
+      const errs = (0, codegen_1._)`${source2}.errors`;
       gen.assign(names_1.default.vErrors, (0, codegen_1._)`${names_1.default.vErrors} === null ? ${errs} : ${names_1.default.vErrors}.concat(${errs})`);
       gen.assign(names_1.default.errors, (0, codegen_1._)`${names_1.default.vErrors}.length`);
     }
-    function addEvaluatedFrom(source) {
+    function addEvaluatedFrom(source2) {
       var _a3;
       if (!it.opts.unevaluated) return;
       const schEvaluated = (_a3 = sch === null || sch === void 0 ? void 0 : sch.validate) === null || _a3 === void 0 ? void 0 : _a3.evaluated;
       if (it.props !== true) if (schEvaluated && !schEvaluated.dynamicProps) {
         if (schEvaluated.props !== void 0) it.props = util_1.mergeEvaluated.props(gen, schEvaluated.props, it.props);
       } else {
-        const props = gen.var("props", (0, codegen_1._)`${source}.evaluated.props`);
+        const props = gen.var("props", (0, codegen_1._)`${source2}.evaluated.props`);
         it.props = util_1.mergeEvaluated.props(gen, props, it.props, codegen_1.Name);
       }
       if (it.items !== true) if (schEvaluated && !schEvaluated.dynamicItems) {
         if (schEvaluated.items !== void 0) it.items = util_1.mergeEvaluated.items(gen, schEvaluated.items, it.items);
       } else {
-        const items = gen.var("items", (0, codegen_1._)`${source}.evaluated.items`);
+        const items = gen.var("items", (0, codegen_1._)`${source2}.evaluated.items`);
         it.items = util_1.mergeEvaluated.items(gen, items, it.items, codegen_1.Name);
       }
     }
@@ -34405,7 +34405,8 @@ import * as net from "node:net";
 var PORT_START = 27551;
 var PORT_COUNT = 10;
 var HOST = "127.0.0.1";
-var CORE = /* @__PURE__ */ new Set(["pid", "port", "version", "gameVersion", "gameStarted", "sceneMode", "scripting"]);
+var CORE = /* @__PURE__ */ new Set(["pid", "port", "version", "gameVersion", "gameStarted", "sceneMode", "scripting", "headless", "exe", "log"]);
+var VERSION = true ? "1.1.0" : "dev";
 var GameError = class extends Error {
   trace;
   constructor(message, trace) {
@@ -34415,6 +34416,14 @@ var GameError = class extends Error {
 };
 var BusyError = class extends Error {
 };
+var LostError = class extends Error {
+  port;
+  constructor(message, port) {
+    super(message);
+    this.port = port;
+  }
+};
+var seen = /* @__PURE__ */ new Map();
 var nextId = 1;
 function request(port, op, args = {}, timeoutMs = 3e4) {
   return new Promise((resolve4, reject) => {
@@ -34433,7 +34442,7 @@ function request(port, op, args = {}, timeoutMs = 3e4) {
     const timer = setTimeout(
       () => finish(() => {
         const msg = `timeout after ${timeoutMs}ms waiting for '${op}' on port ${port}`;
-        reject(connected ? new BusyError(msg + " (connected, main thread did not answer)") : new Error(msg));
+        reject(connected ? new BusyError(msg + " (connected: the main thread is blocked, or the call is still waiting for something in the game)") : new Error(msg));
       }),
       timeoutMs
     );
@@ -34459,8 +34468,9 @@ function request(port, op, args = {}, timeoutMs = 3e4) {
         else reject(new GameError(reply.error ?? "unknown in-game error", reply.trace));
       });
     });
-    socket.on("error", (e) => finish(() => reject(e)));
-    socket.on("close", () => finish(() => reject(new Error(`connection to port ${port} closed before a reply`))));
+    const lost = () => new LostError(`the connection to port ${port} closed before '${op}' replied`, port);
+    socket.on("error", (e) => finish(() => reject(connected ? lost() : e)));
+    socket.on("close", () => finish(() => reject(lost())));
   });
 }
 function extras(h) {
@@ -34472,12 +34482,15 @@ function describe3(i) {
   if (!h && i.error) return `port ${i.port}${pid}  ERROR (the listener answered but hello failed: ${i.error})`;
   if (!h) return `port ${i.port}${pid}  BUSY (connected, no hello within probe timeout: loading, blocked eval, or hung)`;
   const ext = extras(h).map(([k, v]) => `  ${k} ${typeof v === "string" ? v : JSON.stringify(v)}`).join("");
-  return `port ${h.port}  pid ${h.pid}  scene ${h.sceneMode ?? "?"}  gameStarted ${h.gameStarted}  game ${h.gameVersion ?? "?"}  scripting ${h.scripting}${ext}`;
+  const stale = h.version === VERSION ? "" : `  MISMATCH: mod ${h.version}, this bridge ${VERSION}, update the older one`;
+  return `port ${h.port}  pid ${h.pid}  scene ${h.sceneMode ?? "?"}  gameStarted ${h.gameStarted}  game ${h.gameVersion ?? "?"}  scripting ${h.scripting}${h.headless ? "  headless" : ""}${h.exe ? `  ${h.exe}` : ""}${ext}${stale}`;
 }
 async function ping(port, timeoutMs = 1e3) {
   try {
     const r = await request(port, "ping", {}, timeoutMs);
-    return typeof r?.pid === "number" ? r.pid : null;
+    if (typeof r?.pid !== "number") return null;
+    if (seen.get(port)?.pid !== r.pid) seen.set(port, { pid: r.pid });
+    return r.pid;
   } catch {
     return null;
   }
@@ -34485,6 +34498,7 @@ async function ping(port, timeoutMs = 1e3) {
 async function probeOne(port, timeoutMs) {
   try {
     const hello = await request(port, "hello", {}, timeoutMs);
+    seen.set(port, { pid: hello.pid, log: hello.log });
     return { port, hello, pid: hello.pid };
   } catch (e) {
     if (e instanceof GameError) return { port, hello: null, pid: await ping(port) ?? void 0, error: e.message };
@@ -34505,7 +34519,7 @@ async function resolve(selector) {
   const sel = (selector ?? "any").trim().toLowerCase();
   if (/^\d+$/.test(sel)) {
     const n = Number(sel);
-    if (n >= PORT_START && n < PORT_START + PORT_COUNT) return { port: n, hello: null };
+    if (n >= PORT_START && n < PORT_START + PORT_COUNT) return { port: n, hello: null, pid: await ping(n) ?? void 0 };
     const instances2 = await probe();
     const hit = instances2.find((i) => i.pid === n);
     if (!hit) throw new Error(`no instance with pid ${n}. Running: ${instances2.map(describe3).join("; ") || "none"}`);
@@ -34564,7 +34578,9 @@ function parseSince(s) {
 // src/proc.ts
 import { spawn } from "node:child_process";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 var STEAM_APP = "2135150";
 function run(cmd, args, opts = {}) {
   return new Promise((resolve4, reject) => {
@@ -34623,9 +34639,157 @@ async function launch(sandbox) {
   spawn(start, [`/box:${sandbox}`, steam, url2], { detached: true, stdio: "ignore", windowsHide: true }).unref();
   return `launched ${url2} in Sandboxie box ${sandbox}`;
 }
+var LOCAL_LOW = path.join(os.homedir(), "AppData", "LocalLow", "Lafrontier", "Elin");
+var MOD = "Mod_ElinRuntimeMcp";
+var MOD_DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+function ownGame() {
+  const local = path.resolve(MOD_DIR, "../..");
+  const workshop = path.resolve(MOD_DIR, "../../../../common/Elin");
+  return [local, workshop].find((d) => fs.existsSync(path.join(d, "Elin.exe"))) ?? null;
+}
+function modVersion(dir) {
+  const bridge = path.join(dir, "bridge", "elin-mcp.mjs");
+  return fs.existsSync(bridge) && /^\/\/ Elin Runtime MCP bridge ([\d.]+)/.exec(fs.readFileSync(bridge, "utf8"))?.[1] || "0";
+}
+async function launchDir(dir, headless, args) {
+  const own2 = ownGame();
+  const game = dir ? path.resolve(dir) : own2;
+  if (!game) throw new Error("cannot tell where the game is installed from this bridge's own path, pass dir=<folder with Elin.exe>");
+  const exe = path.join(game, "Elin.exe");
+  if (!fs.existsSync(exe)) throw new Error(`no Elin.exe in ${game}`);
+  const running = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; (Get-Process Elin -ErrorAction Ignore).Path";
+  const { out } = await run("powershell", ["-NoProfile", "-Command", running], { timeoutMs: 15e3 });
+  const real = (p) => fs.realpathSync.native(p).toLowerCase();
+  if (out.split(/\r?\n/).some((p) => p && real(p) === real(exe))) {
+    throw new Error(`${exe} is running already, and one folder runs only one game at a time`);
+  }
+  const notes = [];
+  const target = path.join(game, "Package", MOD);
+  if (game.toLowerCase() !== own2?.toLowerCase() && fs.existsSync(path.join(MOD_DIR, "ElinRuntimeMcp.dll"))) {
+    if (modVersion(target).localeCompare(modVersion(MOD_DIR), void 0, { numeric: true }) < 0) {
+      fs.cpSync(MOD_DIR, target, { recursive: true });
+      notes.push(`copied this mod into ${target}`);
+    }
+  }
+  const argv2 = [...headless ? ["-batchmode"] : [], ...args];
+  const env = { ...process.env, SteamAppId: STEAM_APP, SteamGameId: STEAM_APP };
+  const child = spawn(exe, argv2, { cwd: game, detached: true, stdio: "ignore", env });
+  let code;
+  child.on("exit", (c) => code = c);
+  child.on("error", () => code = null);
+  child.unref();
+  return { msg: [`launched ${[exe, ...argv2].join(" ")}`, ...notes].join("\n"), pid: child.pid, exited: () => code };
+}
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function waitExit(pid, timeoutMs) {
+  for (const start = Date.now(); Date.now() - start < timeoutMs; ) {
+    if (!isAlive(pid)) return true;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return !isAlive(pid);
+}
+function postMortem(log = path.join(LOCAL_LOW, "Player.log")) {
+  let lines;
+  try {
+    lines = fs.readFileSync(log, "utf8").split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("(Filename:"));
+  } catch {
+    return `could not read ${log}`;
+  }
+  const end = lines.findLastIndex((l) => l === "Crash!!!" || l.startsWith("Memory Statistics:"));
+  const crashed = lines[end] === "Crash!!!";
+  const tail = lines.slice(0, end < 0 ? void 0 : end).slice(-20);
+  const out = [`last lines of ${log}${crashed ? " before the crash" : ""}:`, ...tail.map((l) => "  " + l.slice(0, 300))];
+  const crashes = path.join(os.tmpdir(), "Lafrontier", "Elin", "Crashes");
+  if (crashed && fs.existsSync(crashes)) out.push(`crash report: ${path.join(crashes, fs.readdirSync(crashes).sort().at(-1) ?? "")}`);
+  return out.join("\n");
+}
+var BACKUPS = path.join(process.env.LOCALAPPDATA ?? os.tmpdir(), "elin-runtime-mcp", "backups");
+var FOLDERS = ["Save", "Cloud Save", "User", "Custom"];
+function size(dir) {
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true }).reduce((n, e) => n + (e.isFile() ? fs.statSync(path.join(e.parentPath, e.name)).size : 0), 0);
+}
+var mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
+function backupDir(name) {
+  const dir = path.join(BACKUPS, name);
+  if (path.dirname(dir) !== BACKUPS || !fs.existsSync(dir)) throw new Error(`no backup '${name}'. Backups: ${listBackups()}`);
+  return dir;
+}
+function listBackups() {
+  const names = fs.existsSync(BACKUPS) ? fs.readdirSync(BACKUPS).sort() : [];
+  return names.length ? names.map((n) => `
+${n}  ${fs.readdirSync(path.join(BACKUPS, n)).join(", ")}  ${mb(size(path.join(BACKUPS, n)))}`).join("") : "none";
+}
+var stamp = () => new Date(Date.now() - (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4).toISOString().slice(0, 23).replace(/[-:.]/g, "").replace("T", "_");
+function dataFolder(name) {
+  const dir = path.join(LOCAL_LOW, name);
+  return fs.existsSync(dir) ? fs.realpathSync(dir) : dir;
+}
+function takeBackup(folders) {
+  const name = stamp();
+  const found = folders.filter((f) => fs.existsSync(dataFolder(f)));
+  if (!found.length) throw new Error(`nothing to back up in ${LOCAL_LOW}`);
+  try {
+    for (const f of found) {
+      const from = dataFolder(f);
+      const filter = (src) => path.dirname(src) !== from || !path.basename(src).startsWith("rmcp_");
+      fs.cpSync(from, path.join(BACKUPS, name, f), { recursive: true, preserveTimestamps: true, filter });
+    }
+  } catch (e) {
+    fs.rmSync(path.join(BACKUPS, name), { recursive: true, force: true });
+    throw e;
+  }
+  return name;
+}
+function restoreBackup(name) {
+  const dir = backupDir(name);
+  const before = `${stamp()}_before_restore`;
+  const done = [];
+  const report = () => {
+    const kept = fs.existsSync(path.join(BACKUPS, before)) ? `. What was there before is in backup ${before}` : "";
+    return done.length ? `restored ${done.join(", ")} from ${name}${kept}` : "nothing was restored";
+  };
+  for (const f of fs.readdirSync(dir)) {
+    const to = dataFolder(f);
+    const old = `${to}.${before}`;
+    const copy = path.join(BACKUPS, before, f);
+    const existed = fs.existsSync(to);
+    try {
+      if (existed) {
+        fs.cpSync(to, copy, { recursive: true, preserveTimestamps: true });
+        fs.renameSync(to, old);
+      }
+      fs.cpSync(path.join(dir, f), to, { recursive: true, preserveTimestamps: true });
+    } catch (e) {
+      const moved = fs.existsSync(old);
+      if (moved || !existed) fs.rmSync(to, { recursive: true, force: true });
+      if (moved) fs.renameSync(old, to);
+      fs.rmSync(done.length ? copy : path.dirname(copy), { recursive: true, force: true });
+      throw new Error(`${f} is as it was: ${e.message}
+${report()}`);
+    }
+    fs.rmSync(old, { recursive: true, force: true });
+    done.push(f);
+  }
+  return report();
+}
+function deleteBackup(name) {
+  fs.rmSync(backupDir(name), { recursive: true });
+  return `deleted backup ${name}`;
+}
+async function gameRunning() {
+  const { out } = await run("tasklist", ["/FI", "IMAGENAME eq Elin.exe", "/NH"], { timeoutMs: 15e3 });
+  return /elin\.exe/i.test(out);
+}
 async function killAll() {
   const { code } = await run("taskkill", ["/F", "/IM", "Elin.exe"], { timeoutMs: 15e3 });
-  return code === 0 ? "terminated every Elin.exe" : `taskkill exit ${code}: no Elin.exe was running`;
+  return code === 0 ? "terminated every Elin.exe" : "";
 }
 function killPid(pid) {
   process.kill(pid);
@@ -34633,34 +34797,35 @@ function killPid(pid) {
 }
 
 // src/index.ts
-var VERSION = "1.0.0";
 var MAX_TEXT = 24e3;
 var KNOWLEDGE_URL = "https://mcp.elin-modding.net";
 var SIGNATURE_RECIPE = 'string.Join("\\n", typeof(Chara).GetMethods(AccessTools.all).Where(m => m.Name == "DamageHP").Select(m => m.DeclaringType.Name + "." + m.Name + "(" + string.Join(", ", m.GetParameters().Select(p => p.ParameterType.Name + " " + p.Name)) + ")"))';
-var LOAD_SAVE_RECIPE = 'list saves with elin_eval `JsonConvert.SerializeObject(GameIO.GetGameList(CorePath.RootSave).Select(g => new { g.id, g.pcName }))`, load one with `Game.Load("<id>", false); return "loading";`, then elin_wait_eval `EClass.core.IsGameStarted`';
 var INSTRUCTIONS = `Elin Runtime MCP drives a running copy of the game Elin (Unity, Mono, BepInEx) through the "Elin Runtime MCP" mod.
 
-Start with elin_instances. If nothing is listening, elin_launch starts the game through Steam and waits for it. The title screen is enough for reflection and console commands; anything touching the player needs a loaded save: ${LOAD_SAVE_RECIPE}.
+Start with elin_instances. If nothing is listening, elin_launch starts the game: headless=true runs it without a window, so it does not take the user's screen, and screenshots still work. The title screen is enough for reflection and console commands; anything touching the player needs a save: elin_play enters a throwaway one, new or a copy of one of the user's.
 
 Checking a change to a mod:
 1. elin_build compiles it (the project comes from the ELIN_BUILD_PROJECT env var or the project argument).
 2. elin_kill, then elin_launch: a running game keeps the DLL it loaded until it restarts.
-3. Load a save, then elin_eval / elin_command to act and inspect, elin_screenshot to look, elin_logs for errors.
+3. elin_play, then elin_eval / elin_command to act and inspect, elin_screenshot to look, elin_logs for errors.
 To try a patch without rebuilding, elin_hotload one .cs file or source string: call new Harmony("some.id").PatchAll(...) from a static EScriptLoad() and harmony.UnpatchSelf() from EScriptUnload(). Never call the static Harmony.UnpatchAll(): it removes every mod's patches.
 
-elin_eval runs a C# script on the Unity main thread and the game freezes while it runs. Never await, and never loop waiting for game state inside a script; poll with elin_wait_eval instead. Qualify game statics (EClass.pc, EClass._zone, EClass.game, EClass.core). Return JsonConvert.SerializeObject(...) for structured results. Script["key"] keeps values between calls.
+A whole test, with awaits, methods and types of its own, fits in one .cs file passed to elin_eval as file.
 
 Looking up game code: this server does not index source.
-- If the Elin knowledge MCP server (${KNOWLEDGE_URL}) is connected, use its elin_guide, elin_find, elin_callers and elin_read tools. If it is not, offer it to the user: it needs no install, and ${KNOWLEDGE_URL}/llms.txt is its setup guide.
-- For the exact signatures of the installed game version, including inherited members and parameter names (Harmony injects by name), reflect in elin_eval: ${SIGNATURE_RECIPE}
-- For full-text search, decompile <game>/Elin_Data/Managed/Elin.dll locally with ilspycmd.
+- First, the local decompile of the installed game in ~/Elin-Decompiled. It matches the installed version; step 2 of ${KNOWLEDGE_URL}/llms.txt creates and refreshes it. Search it with rg and read only the lines you need.
+- Then the Elin knowledge MCP server (${KNOWLEDGE_URL}), when there is no local copy or you need the other branch: elin_find, elin_callers, elin_read. Its elin_guide is where to start for how to make a mod. If it is not connected, offer it to the user: it needs no install, and ${KNOWLEDGE_URL}/llms.txt is its setup guide.
+- For the exact signatures in the running game, including inherited members and parameter names (Harmony injects by name), reflect in elin_eval: ${SIGNATURE_RECIPE}
 
 elin_logs holds this instance's BepInEx and Unity log since the process started. Lines logged before this mod loaded show "startup" instead of a time; search those with contains, since their level is not recorded. Why a mod did not load, by what to search for: "Failed to activate mod" (its activation threw), "Skipped (" (made for an older game version, or a dependency is missing), "Blocked:" (incompatible with another mod), "Not a package:" (folder without package.xml), "does not parse" (broken package.xml; the game then refuses to start). "Activating(" only means activation was attempted. Older stable game builds log fewer of these lines.
 
+The same tools work from a shell: \`node "${fileURLToPath2(import.meta.url).replace(/\\/g, "/")}" eval "EClass.pc.Name"\`, and from Python through elin.py next to that file.
+
 Several instances (a second copy in a Sandboxie box, a multiplayer host and client): each takes a port in 27551-27560. Pass instance as a port, a pid, or a value that another mod reports in elin_instances (e.g. host).`;
+var output2 = { max: MAX_TEXT, json: false };
 function text(s, keep = "head") {
   let clipped = s;
-  if (s.length > MAX_TEXT) {
+  if (s.length > output2.max) {
     const note = `\u2026 clipped ${s.length - MAX_TEXT} chars`;
     clipped = keep === "head" ? s.slice(0, MAX_TEXT) + "\n" + note : note + "\n" + s.slice(-MAX_TEXT);
   }
@@ -34675,12 +34840,23 @@ function guarded(fn) {
       return await fn(a, ctx);
     } catch (e) {
       let msg = e instanceof Error ? e.message : String(e);
-      if (e instanceof GameError && e.trace) msg += "\n" + e.trace;
+      if (e instanceof GameError && e.trace && !msg.startsWith("EScriptCompilationException")) msg += "\n" + e.trace;
+      if (e instanceof LostError || msg.startsWith(NOT_RUNNING)) msg += await fate(e instanceof LostError ? e.port : void 0);
       return error62(msg);
     }
   };
 }
+async function fate(port) {
+  const last = port === void 0 ? [...seen.values()].at(-1) : seen.get(port);
+  if (!last) return "";
+  if (!await waitExit(last.pid, 3e3)) return `
+The game process (pid ${last.pid}) is still running.`;
+  return `
+The game process (pid ${last.pid}) is gone: it crashed or was closed. A stack overflow or a native crash ends it without an exception.
+${postMortem(last.log)}`;
+}
 function show(v) {
+  if (output2.json) return JSON.stringify(v ?? null);
   if (v === null || v === void 0) return "(null or void)";
   if (typeof v === "string") return v;
   return JSON.stringify(v, null, 2);
@@ -34689,6 +34865,13 @@ function truthy(v) {
   if (v === null || v === void 0 || v === false || v === 0) return false;
   if (typeof v === "string") return v !== "" && v.toLowerCase() !== "false" && v !== "0";
   return true;
+}
+function source(file2, inline, name) {
+  if (!file2 === !inline) throw new Error(`pass exactly one of file or ${name}`);
+  if (!file2) return { text: inline };
+  const full = path2.resolve(file2);
+  if (!fs2.existsSync(full)) throw new Error(`file not found: ${full}`);
+  return { text: fs2.readFileSync(full, "utf8").replace(/^\uFEFF/, ""), path: full };
 }
 var sleep2 = (ms) => new Promise((r) => setTimeout(r, ms));
 var instanceArg = external_exports.string().default("any").describe(
@@ -34699,6 +34882,10 @@ var READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 var ACTS = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
 function createServer() {
   const server = new McpServer({ name: "elin-runtime", version: VERSION }, { instructions: INSTRUCTIONS });
+  addTools(server);
+  return server;
+}
+function addTools(server) {
   server.registerTool(
     "elin_instances",
     {
@@ -34714,17 +34901,19 @@ function createServer() {
   server.registerTool(
     "elin_eval",
     {
-      description: 'Evaluate a C# script inside the game on the Unity main thread; the game freezes while it runs. Never `await` and never loop waiting for game state inside a script (poll with elin_wait_eval). A call that times out here still runs to completion in the game, so do not blindly retry scripts with side effects. The last expression is the value, or `return x;`. Strings, bools and numbers come back as-is; anything else as ToString(), so serialize structure: `return JsonConvert.SerializeObject(new { EClass.pc.uid, EClass.pc.hp });`. Qualify game statics: EClass.pc, EClass._zone, EClass.game, EClass.core. Usings: System, System.Linq, System.Collections.Generic, System.IO, System.Reflection, UnityEngine, HarmonyLib, Newtonsoft.Json, EModding. Public types of any loaded mod work by full name; internal ones need AccessTools. Script["key"] = value persists across calls (object-typed). Compile errors return line numbers, exceptions return stack traces.',
+      description: 'Evaluate a C# script inside the game on the Unity main thread and return its value. `await` works and the game keeps running meanwhile: `await UniTask.Delay(500);`, `await UniTask.WaitUntil(() => ...);`, or an async game method. A loop that waits without await freezes the game, and .Result or .Wait() on an async call hangs it for good. A call that times out here still runs to the end in the game, so do not blindly retry scripts with side effects. Pass the script as code, or a .cs file as file for anything longer: a whole test, with its own methods and types, can be one script. The last expression is the value, or `return x;`. Strings, bools and numbers come back as-is; anything else as ToString(), so serialize structure: `return JsonConvert.SerializeObject(new { EClass.pc.uid, EClass.pc.hp });`. Qualify game statics: EClass.pc, EClass._zone, EClass.game, EClass.core. Usings: System, System.Linq, System.Collections.Generic, System.IO, System.Reflection, UnityEngine, UnityEngine.UI, HarmonyLib, Newtonsoft.Json, Cysharp.Threading.Tasks, EModding. Public types of any loaded mod work by full name; internal ones need AccessTools. Script["key"] = value persists across calls (object-typed). Compile errors return line numbers, exceptions return stack traces.',
       inputSchema: {
         instance: instanceArg,
-        code: external_exports.string().min(1).describe("C# script source."),
+        code: external_exports.string().min(1).optional().describe("C# script source."),
+        file: external_exports.string().optional().describe("Path to a .cs file with the script, instead of code. Relative to the MCP server's working directory."),
         timeout_ms: timeoutArg(6e4)
       },
       annotations: ACTS
     },
-    guarded(async ({ instance, code, timeout_ms }) => {
+    guarded(async ({ instance, code, file: file2, timeout_ms }) => {
+      const script = source(file2, code, "code");
       const i = await resolve(instance);
-      return text(show(await request(i.port, "eval", { code }, timeout_ms)));
+      return text(show(await request(i.port, "eval", { code: script.text }, timeout_ms)));
     })
   );
   server.registerTool(
@@ -34748,7 +34937,7 @@ function createServer() {
   server.registerTool(
     "elin_state",
     {
-      description: `Snapshot as JSON: scene mode, and when a save is loaded the current zone (full name, uid) and the pc (uid, pos, hp, held, ai class, isDead), plus sections other mods add. At the title screen only the scene is there; ${LOAD_SAVE_RECIPE}.`,
+      description: `Snapshot as JSON: scene mode, and when a save is loaded the current zone (full name, uid) and the pc (uid, pos, hp, held, ai class, isDead), plus sections other mods add. At the title screen only the scene is there.`,
       inputSchema: { instance: instanceArg },
       annotations: READ_ONLY
     },
@@ -34758,9 +34947,25 @@ function createServer() {
     })
   );
   server.registerTool(
+    "elin_play",
+    {
+      description: "Enter a throwaway save and wait until the player is in it: a new game, or with save=<id> a copy of that save. The user's own saves are only read, but unsaved progress in the save that is open now is lost. Works right after elin_launch. The throwaway save (Save/rmcp_<port>) is deleted by the next elin_play and by elin_kill. Returns what elin_state returns.",
+      inputSchema: {
+        instance: instanceArg,
+        save: external_exports.string().optional().describe("Id of the save to copy, e.g. world_1; a local save wins over a cloud save with the same id. Default: a new game."),
+        timeout_ms: timeoutArg(12e4)
+      },
+      annotations: ACTS
+    },
+    guarded(async ({ instance, save, timeout_ms }) => {
+      const i = await resolve(instance);
+      return text(show(await request(i.port, "play", { save }, timeout_ms)));
+    })
+  );
+  server.registerTool(
     "elin_screenshot",
     {
-      description: "Capture the game window at the end of the current frame and save the PNG under the system temp dir. With inline=true (default) the image is also returned; set inline=false if your client cannot show images or you only need the file. scale defaults to 0.5; 1 is full resolution, which on large screens can exceed a client's image size limit.",
+      description: "Capture the game (also headless, where the camera and the UI are rendered for the shot) and save the PNG under the system temp dir. With inline=true (default) the image is also returned; set inline=false if your client cannot show images or you only need the file. scale defaults to 0.5; 1 is full resolution, which on large screens can exceed a client's image size limit.",
       inputSchema: {
         instance: instanceArg,
         scale: external_exports.number().min(0.1).max(1).default(0.5).describe("Downscale factor."),
@@ -34771,12 +34976,12 @@ function createServer() {
     guarded(async ({ instance, scale, inline }) => {
       const i = await resolve(instance);
       const r = await request(i.port, "screenshot", { scale }, 3e4);
-      const dir = path2.join(os.tmpdir(), "elin-runtime-mcp");
+      const dir = path2.join(os2.tmpdir(), "elin-runtime-mcp");
       fs2.mkdirSync(dir, { recursive: true });
       const d = /* @__PURE__ */ new Date();
       const p = (n, w = 2) => String(n).padStart(w, "0");
-      const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}_${p(d.getMilliseconds(), 3)}`;
-      const file2 = path2.join(dir, `screen_${i.port}_${stamp}.png`);
+      const stamp2 = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}_${p(d.getMilliseconds(), 3)}`;
+      const file2 = path2.join(dir, `screen_${i.port}_${stamp2}.png`);
       fs2.writeFileSync(file2, Buffer.from(r.png, "base64"));
       const caption = { type: "text", text: `${file2} (${r.width}x${r.height}, ${Math.round(r.png.length / 1365)} KB)` };
       return { content: inline ? [caption, { type: "image", data: r.png, mimeType: "image/png" }] : [caption] };
@@ -34785,7 +34990,7 @@ function createServer() {
   server.registerTool(
     "elin_hotload",
     {
-      description: `Compile C# inside the game with its own Roslyn and load it as a throwaway assembly, to try a Harmony patch or a helper without rebuilding your mod. Pass a .cs file or the source itself. It may declare types and namespaces, and it references every assembly the game has loaded, including your mod's public types. A static EScriptLoad() in any type runs after load and EScriptUnload() runs on elin_hotunload: call new Harmony("some.id").PatchAll(...) and harmony.UnpatchSelf() there. Never call the static Harmony.UnpatchAll(), which removes every mod's patches. Compile errors come back with line numbers; an exception thrown by EScriptLoad comes back as an error with its real message (the assembly is loaded anyway). Mono cannot unload assemblies, so every load stays until the game restarts and a name can be used once; the default name carries a millisecond stamp.`,
+      description: `Compile C# inside the game with its own Roslyn and load it as a throwaway assembly, to try a Harmony patch or a helper without rebuilding your mod. Pass a .cs file or the source itself. It may declare types and namespaces, and it references every assembly the game has loaded, including your mod's public types. A static EScriptLoad() in any type runs after load and EScriptUnload() runs on elin_hotunload: call new Harmony("some.id").PatchAll(...) and harmony.UnpatchSelf() there. Never call the static Harmony.UnpatchAll(), which removes every mod's patches. Compile errors come back with line numbers; an exception thrown by EScriptLoad comes back as an error with its real message (the assembly is loaded anyway). Loading the same file again first unloads the version before it. Mono cannot unload assemblies, so every load stays until the game restarts and a name can be used once; the default name carries a millisecond stamp.`,
       inputSchema: {
         instance: instanceArg,
         file: external_exports.string().optional().describe("Path to a .cs file, absolute or relative to the MCP server's working directory (your project root)."),
@@ -34795,17 +35000,10 @@ function createServer() {
       },
       annotations: ACTS
     },
-    guarded(async ({ instance, file: file2, source, name, timeout_ms }) => {
-      if (!file2 === !source) throw new Error("pass exactly one of file or source");
-      let code = source;
-      let label = "inline.cs";
-      if (file2) {
-        label = path2.resolve(file2);
-        if (!fs2.existsSync(label)) throw new Error(`file not found: ${label}`);
-        code = fs2.readFileSync(label, "utf8");
-      }
+    guarded(async ({ instance, file: file2, source: inline, name, timeout_ms }) => {
+      const code = source(file2, inline, "source");
       const i = await resolve(instance);
-      return text(show(await request(i.port, "load", { source: code, file: label, name }, timeout_ms)));
+      return text(show(await request(i.port, "load", { source: code.text, file: code.path, name }, timeout_ms)));
     })
   );
   server.registerTool(
@@ -34870,10 +35068,10 @@ function createServer() {
       },
       annotations: READ_ONLY
     },
-    guarded(async ({ instance, level, source, contains, since, last, group }) => {
+    guarded(async ({ instance, level, source: source2, contains, since, last, group }) => {
       const i = await resolve(instance);
       const page = await read(i.port);
-      const filter = { minLevel: level, source, contains, sinceMs: parseSince(since) };
+      const filter = { minLevel: level, source: source2, contains, sinceMs: parseSince(since) };
       const hits = page.entries.filter((e) => matches(e, filter));
       if (hits.length === 0) return text(`no matching events (buffer holds ${page.entries.length})`);
       if (group) {
@@ -34944,49 +35142,88 @@ function createServer() {
   server.registerTool(
     "elin_launch",
     {
-      description: "Launch Elin through Steam, or inside a Sandboxie-Plus box (sandbox=<box name>) to run a second copy side by side. Waits until the new instance's listener answers and returns its instance line.",
+      description: "Launch Elin and wait until its listener answers; returns the instance line. Default: through Steam. headless=true starts it without a window: it cannot take the focus from the user, and everything including elin_screenshot works. dir=<folder with Elin.exe> starts another build and copies this mod into it when it is missing or older. sandbox=<box name> runs a second copy in a Sandboxie-Plus box. The game writes to the user's real Save folder in every case but the sandbox; elin_backup protects it.",
       inputSchema: {
+        headless: external_exports.boolean().default(false).describe("No window (-batchmode). Starts Elin.exe directly, not through Steam; Steam must be running."),
+        dir: external_exports.string().optional().describe("Folder of the build to start instead of the installed game."),
+        args: external_exports.array(external_exports.string()).default([]).describe("Extra command line arguments, with headless or dir."),
         sandbox: external_exports.string().optional().describe("Sandboxie-Plus box name. Needs steam.exe (SteamPath or the registry) and Start.exe (SandboxPath)."),
         wait_ms: external_exports.number().int().min(0).max(3e5).default(12e4).describe("0 = return immediately.")
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
-    guarded(async ({ sandbox, wait_ms }, ctx) => {
+    guarded(async ({ headless, dir, args, sandbox, wait_ms }, ctx) => {
+      const direct = headless || dir !== void 0 || args.length > 0;
+      if (direct && sandbox) throw new Error("sandbox starts the game through Steam, it cannot be combined with headless, dir or args");
       const before = new Set((await probe()).map((i) => i.port));
-      const msg = await launch(sandbox);
-      if (wait_ms === 0) return text(msg);
+      const started = direct ? await launchDir(dir, headless, args) : { msg: await launch(sandbox), exited: () => void 0 };
+      if (wait_ms === 0) return text(started.msg);
       const start = Date.now();
       while (Date.now() - start < wait_ms && !ctx.mcpReq.signal.aborted) {
-        const fresh = (await probe()).find((i) => !before.has(i.port) && i.hello);
-        if (fresh) return text(`${msg}
+        const fresh = (await probe()).find((i) => i.hello && (started.pid === void 0 ? !before.has(i.port) : i.pid === started.pid));
+        if (fresh) return text(`${started.msg}
 ready after ${Math.round((Date.now() - start) / 1e3)} s: ${describe3(fresh)}`);
-        await sleep2(2e3);
+        if (started.exited() !== void 0) {
+          return error62(`${started.msg}
+the game exited while starting (code ${started.exited()})
+${postMortem()}`);
+        }
+        await sleep2(500);
       }
-      return error62(`${msg}
+      return error62(`${started.msg}
 no new instance answered within ${Math.round((Date.now() - start) / 1e3)} s`);
+    })
+  );
+  server.registerTool(
+    "elin_backup",
+    {
+      description: "Back up and restore the game's data folder (LocalLow/Lafrontier/Elin), for tests that touch settings or real saves. take copies the folders and returns the backup's name; restore puts them back exactly, keeps what is there now as a backup of its own, and refuses while the game runs; list shows names and sizes; delete removes one.",
+      inputSchema: {
+        action: external_exports.enum(["take", "restore", "list", "delete"]).describe("What to do."),
+        name: external_exports.string().optional().describe("Backup name, for restore and delete."),
+        folders: external_exports.array(external_exports.enum(FOLDERS)).default(["Save"]).describe("What take copies. Save also holds config.txt and elin.ini, User the downloaded maps.")
+      },
+      annotations: ACTS
+    },
+    guarded(async ({ action, name, folders }) => {
+      if (action === "list") return text(listBackups());
+      if (action === "take") return text(takeBackup(folders));
+      if (!name) throw new Error(`${action} needs a name. Backups: ${listBackups()}`);
+      if (action === "delete") return text(deleteBackup(name));
+      if (await gameRunning()) throw new Error("the game is running and would overwrite what is restored: elin_kill first");
+      return text(restoreBackup(name));
     })
   );
   server.registerTool(
     "elin_kill",
     {
-      description: "Terminate game instances: all (taskkill Elin.exe, also catches instances without a listener), or one selected by port, pid or hello value. Unsaved progress is lost.",
+      description: "Quit a game. It is asked to quit and terminated only if it has not after 15 s; force=true terminates it at once. Unsaved progress is lost, the throwaway save is deleted. instance=all quits every one and terminates each Elin.exe without this mod too, including a game the user is playing.",
       inputSchema: {
-        instance: external_exports.string().default("all").describe("all, a port, a pid, or a hello value.")
+        instance: external_exports.string().default("any").describe("any (the only one running), all, a port, a pid, or a hello value."),
+        force: external_exports.boolean().default(false).describe("Terminate without asking.")
       },
       annotations: ACTS
     },
-    guarded(async ({ instance }) => {
-      if (instance.trim().toLowerCase() === "all") return text(await killAll());
-      const i = await resolve(instance);
-      const pid = i.pid ?? await ping(i.port);
-      if (pid === null || pid === void 0) throw new Error(`nothing on port ${i.port} reported a pid; check elin_instances`);
-      return text(killPid(pid));
+    guarded(async ({ instance, force }) => {
+      const all = instance.trim().toLowerCase() === "all";
+      const stop = async (i) => {
+        if (i.pid === void 0) throw new Error(`nothing on port ${i.port} reported a pid; check elin_instances`);
+        seen.delete(i.port);
+        if (!force) {
+          const known = await request(i.port, "quit", {}, 5e3).then(() => true, (e) => !(e instanceof GameError));
+          if (known && await waitExit(i.pid, 15e3)) return `pid ${i.pid} quit`;
+        }
+        return killPid(i.pid);
+      };
+      if (!all) return text(await stop(await resolve(instance)));
+      const done = await Promise.all((await probe()).map(stop));
+      if (await gameRunning()) done.push(await killAll());
+      return text(done.filter(Boolean).join("\n") || "no Elin.exe was running");
     })
   );
-  return server;
 }
 function configText() {
-  const self = fileURLToPath(import.meta.url).replace(/\\/g, "/");
+  const self = fileURLToPath2(import.meta.url).replace(/\\/g, "/");
   const json2 = (o) => JSON.stringify(o, null, 2);
   return [
     `Elin Runtime MCP bridge: ${self}`,
@@ -35024,14 +35261,83 @@ url = "${KNOWLEDGE_URL}"`,
     `Setup guide for agents, covering both servers and both agent skills: ${KNOWLEDGE_URL}/llms.txt`
   ].join("\n");
 }
+var MAIN = {
+  eval: "code",
+  wait_eval: "code",
+  command: "cmd",
+  hotload: "file",
+  hotunload: "name",
+  wait_log: "pattern",
+  logs: "contains",
+  build: "project",
+  launch: "dir",
+  play: "save",
+  kill: "instance",
+  backup: "action"
+};
+async function cli(argv2) {
+  const tools = /* @__PURE__ */ new Map();
+  addTools({
+    registerTool: (name2, def, run2) => tools.set(name2, { schema: def.inputSchema, run: run2 })
+  });
+  const name = argv2[0].replace(/-/g, "_").replace(/^elin_/, "");
+  const tool = tools.get(`elin_${name}`);
+  if (!tool) {
+    console.error(`unknown tool '${argv2[0]}'. Tools: ${[...tools.keys()].map((t) => t.slice(5)).join(", ")}`);
+    return 2;
+  }
+  output2.max = Infinity;
+  const schema = new Map(Object.entries(tool.schema));
+  const raw = {};
+  const set2 = (key, value) => {
+    const type = schema.get(key);
+    if (!type) throw new Error(`${name} has no option --${key}. Options: ${Object.keys(tool.schema).map((k) => "--" + k).join(" ")}`);
+    if (key in raw) throw new Error(`--${key} is given twice, quote a value that contains spaces`);
+    const text2 = value === "-" ? fs2.readFileSync(0, "utf8") : value;
+    const number4 = text2.trim() === "" ? NaN : Number(text2);
+    const readings = [text2, text2 === "true" ? true : text2 === "false" ? false : text2, number4, text2.split(",")];
+    raw[key] = readings.find((r) => type.safeParse(r).success) ?? (Number.isNaN(number4) ? text2 : number4);
+  };
+  for (let n = 1; n < argv2.length; n++) {
+    const arg = argv2[n];
+    if (arg === "--json") {
+      output2.json = true;
+      continue;
+    }
+    if (!arg.startsWith("--")) {
+      if (!MAIN[name]) throw new Error(`${name} takes only --options`);
+      set2(MAIN[name], arg);
+      continue;
+    }
+    const [option, inline] = arg.slice(2).split(/=(.*)/s);
+    const key = option.replace(/-/g, "_");
+    const next = argv2[n + 1];
+    const flag = schema.get(key)?.safeParse(true).success;
+    if (inline !== void 0) set2(key, inline);
+    else if (flag && next !== "true" && next !== "false") set2(key, "true");
+    else if (next === void 0) throw new Error(`--${option} needs a value`);
+    else set2(key, argv2[++n]);
+  }
+  const args = external_exports.object(tool.schema).safeParse(raw);
+  if (!args.success) throw new Error(args.error.issues.map((e) => `--${e.path.join(".")}: ${e.message}`).join("\n"));
+  const result = await tool.run(args.data, { mcpReq: { signal: new AbortController().signal } });
+  const out = result.content.flatMap((c) => c.type === "text" ? [c.text] : []).join("\n");
+  (result.isError ? console.error : console.log)(out);
+  return result.isError ? 1 : 0;
+}
 var argv = process.argv.slice(2);
-if (argv.includes("--version")) {
+if (argv[0] && !argv[0].startsWith("-")) {
+  process.exitCode = await cli(argv).catch((e) => (console.error(e.message), 2));
+} else if (argv.includes("--version")) {
   console.log(VERSION);
 } else if (argv.includes("--config")) {
   console.log(configText());
 } else if (argv.includes("--help") || argv.includes("-h") || process.stdin.isTTY) {
   console.log(
-    `Elin Runtime MCP bridge ${VERSION}. This is a stdio MCP server: your MCP client starts it, you do not run it by hand.
+    `Elin Runtime MCP bridge ${VERSION}. Without arguments this is a stdio MCP server, started by your MCP client.
+  <tool> [value] [--option value]...   run one tool: eval "EClass.pc.Name", launch --headless, play world_1,
+             logs --level Warning --group, kill. A value of - reads stdin, --json prints values
+             as JSON. Exit code 1 means the tool failed.
   --config   print the MCP client configuration for this install (Claude Code, Cursor, VS Code, OpenCode, Codex...)
   --version  print the version
   --help     this text

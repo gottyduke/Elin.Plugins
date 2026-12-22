@@ -5,6 +5,7 @@ import * as path from "node:path";
 import { build } from "esbuild";
 
 const OUT_DIR = "../package/bridge";
+const VERSION = /Version = "([\d.]+)"/.exec(fs.readFileSync("../ElinRuntimeMcp/RmcpMod.cs", "utf8"))[1];
 
 const result = await build({
 	entryPoints: ["src/index.ts"],
@@ -16,9 +17,10 @@ const result = await build({
 	legalComments: "eof",
 	logLevel: "warning",
 	metafile: true,
+	define: { __VERSION__: JSON.stringify(VERSION) },
 	banner: {
 		js:
-			"// Elin Runtime MCP bridge. Generated from bridge/src by `node build.mjs`, do not edit.\n" +
+			`// Elin Runtime MCP bridge ${VERSION}.` + " Generated from bridge/src by `node build.mjs`, do not edit.\n" +
 			"// Third-party licenses: THIRD-PARTY-NOTICES.txt next to this file.\n" +
 			"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);",
 	},

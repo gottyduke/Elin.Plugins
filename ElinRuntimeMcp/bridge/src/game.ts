@@ -10,7 +10,11 @@ export const PORT_COUNT = 10;
 export const HOST = "127.0.0.1";
 
 /** Built-in hello fields. Anything else was added by another mod through the runtimemcp.hello event. */
-const CORE = new Set(["pid", "port", "version", "gameVersion", "gameStarted", "sceneMode", "scripting"]);
+const CORE = new Set(["pid", "port", "version", "gameVersion", "gameStarted", "sceneMode", "scripting", "headless", "exe", "log"]);
+
+declare const __VERSION__: string;
+/** ModInfo.Version in RmcpMod.cs, filled in by build.mjs. */
+export const VERSION = typeof __VERSION__ === "string" ? __VERSION__ : "dev";
 
 export type Hello = {
 	pid: number;
@@ -20,6 +24,10 @@ export type Hello = {
 	gameStarted: boolean;
 	sceneMode: string | null;
 	scripting: boolean;
+	/** 1.1.0 and later */
+	headless?: boolean;
+	exe?: string;
+	log?: string;
 	[extra: string]: unknown;
 };
 
@@ -41,8 +49,20 @@ export class GameError extends Error {
 	}
 }
 
-/** The port accepted the connection but no reply arrived in time: the main thread is busy (loading, blocked eval…). */
+/** The port accepted the connection but no reply arrived in time: the main thread is busy (loading, blocked eval…) or a script still awaits. */
 export class BusyError extends Error {}
+
+/** The connection dropped before a reply: the process most likely died on this call. */
+export class LostError extends Error {
+	readonly port: number;
+	constructor(message: string, port: number) {
+		super(message);
+		this.port = port;
+	}
+}
+
+/** The last process seen on each port, to tell a crash from a game that was never there. */
+export const seen = new Map<number, { pid: number; log?: string }>();
 
 let nextId = 1;
 
@@ -67,7 +87,7 @@ export function request(port: number, op: string, args: Record<string, unknown> 
 			() =>
 				finish(() => {
 					const msg = `timeout after ${timeoutMs}ms waiting for '${op}' on port ${port}`;
-					reject(connected ? new BusyError(msg + " (connected, main thread did not answer)") : new Error(msg));
+					reject(connected ? new BusyError(msg + " (connected: the main thread is blocked, or the call is still waiting for something in the game)") : new Error(msg));
 				}),
 			timeoutMs,
 		);
@@ -94,8 +114,9 @@ export function request(port: number, op: string, args: Record<string, unknown> 
 				else reject(new GameError(reply.error ?? "unknown in-game error", reply.trace));
 			});
 		});
-		socket.on("error", (e: Error) => finish(() => reject(e)));
-		socket.on("close", () => finish(() => reject(new Error(`connection to port ${port} closed before a reply`))));
+		const lost = () => new LostError(`the connection to port ${port} closed before '${op}' replied`, port);
+		socket.on("error", (e: Error) => finish(() => reject(connected ? lost() : e)));
+		socket.on("close", () => finish(() => reject(lost())));
 	});
 }
 
@@ -117,14 +138,17 @@ export function describe(i: Instance): string {
 	const ext = extras(h)
 		.map(([k, v]) => `  ${k} ${typeof v === "string" ? v : JSON.stringify(v)}`)
 		.join("");
-	return `port ${h.port}  pid ${h.pid}  scene ${h.sceneMode ?? "?"}  gameStarted ${h.gameStarted}  game ${h.gameVersion ?? "?"}  scripting ${h.scripting}${ext}`;
+	const stale = h.version === VERSION ? "" : `  MISMATCH: mod ${h.version}, this bridge ${VERSION}, update the older one`;
+	return `port ${h.port}  pid ${h.pid}  scene ${h.sceneMode ?? "?"}  gameStarted ${h.gameStarted}  game ${h.gameVersion ?? "?"}  scripting ${h.scripting}${h.headless ? "  headless" : ""}${h.exe ? `  ${h.exe}` : ""}${ext}${stale}`;
 }
 
 /** pid and port, answered off the main thread; null when nothing (or not our listener) answers. */
 export async function ping(port: number, timeoutMs = 1_000): Promise<number | null> {
 	try {
 		const r = (await request(port, "ping", {}, timeoutMs)) as { pid: number };
-		return typeof r?.pid === "number" ? r.pid : null;
+		if (typeof r?.pid !== "number") return null;
+		if (seen.get(port)?.pid !== r.pid) seen.set(port, { pid: r.pid });
+		return r.pid;
 	} catch {
 		return null;
 	}
@@ -133,6 +157,7 @@ export async function ping(port: number, timeoutMs = 1_000): Promise<number | nu
 async function probeOne(port: number, timeoutMs: number): Promise<Instance | null> {
 	try {
 		const hello = (await request(port, "hello", {}, timeoutMs)) as Hello;
+		seen.set(port, { pid: hello.pid, log: hello.log });
 		return { port, hello, pid: hello.pid };
 	} catch (e) {
 		if (e instanceof GameError) return { port, hello: null, pid: (await ping(port)) ?? undefined, error: e.message };
@@ -160,7 +185,7 @@ export const NOT_RUNNING =
 /**
  * Resolve an instance selector.
  *   "any"    – the only instance (error if zero or several)
- *   "27552"  – a number in the port range is always a port: used without probing, so a busy instance can still be targeted
+ *   "27552"  – a number in the port range is always a port: only pinged, so a busy instance can still be targeted
  *   "12345"  – any other number is a pid
  *   anything else – the instance with an extra hello field of that value, e.g. "host" when a mod reports role=Host
  */
@@ -169,7 +194,7 @@ export async function resolve(selector: string | undefined): Promise<Instance> {
 
 	if (/^\d+$/.test(sel)) {
 		const n = Number(sel);
-		if (n >= PORT_START && n < PORT_START + PORT_COUNT) return { port: n, hello: null };
+		if (n >= PORT_START && n < PORT_START + PORT_COUNT) return { port: n, hello: null, pid: (await ping(n)) ?? undefined };
 		const instances = await probe();
 		const hit = instances.find((i) => i.pid === n);
 		if (!hit) throw new Error(`no instance with pid ${n}. Running: ${instances.map(describe).join("; ") || "none"}`);

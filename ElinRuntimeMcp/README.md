@@ -1,6 +1,6 @@
 # Elin Runtime MCP
 
-A development mod that lets an AI coding agent drive the running game through the [Model Context Protocol](https://modelcontextprotocol.io). The agent can evaluate C# inside Elin, run console commands, take screenshots, read the BepInEx and Unity log, hot-load a Harmony patch without rebuilding, and build and relaunch the game. It works with any MCP client that can start a stdio server, including Claude Code, Codex, OpenCode, Gemini CLI, Cursor, and VS Code.
+A development mod that lets an AI coding agent drive the running game through the [Model Context Protocol](https://modelcontextprotocol.io). The agent can evaluate C# inside Elin, run console commands, take screenshots, read the BepInEx and Unity log, hot-load a Harmony patch without rebuilding, and build and relaunch the game, with or without a window. It works with any MCP client that can start a stdio server, including Claude Code, Codex, OpenCode, Gemini CLI, Cursor, and VS Code. The same tools also run from a shell and from Python.
 
 This is a tool for modders. It opens a localhost port that executes any C# it receives, so do not keep it enabled for normal play.
 
@@ -11,6 +11,7 @@ This is a tool for modders. It opens a localhost port that executes any C# it re
 | Connect an MCP client | [Quick start](#quick-start) |
 | Give your agent the working rules | [Agent skill](#agent-skill) |
 | Test a change, try a patch, find out why a mod did not load | [Workflows](#workflows) |
+| Use the tools without an MCP client | [From a shell or Python](#from-a-shell-or-python) |
 | Find out how the game implements something | [Looking up game code](#looking-up-game-code) |
 | Show your own mod's data in `elin_instances` and `elin_state` | [Extending it from your mod](#extending-it-from-your-mod) |
 | Fix a setup problem | [Troubleshooting](#troubleshooting) |
@@ -30,7 +31,7 @@ If you use an AI agent, tell it: *"Set up Elin MCP from https://mcp.elin-modding
 
    It prints ready-to-paste entries for Claude Code, Cursor, Gemini CLI, VS Code, OpenCode, and Codex, with this install's absolute path filled in. The in-game console command `rmcp.setup` prints the same path and copies a `.mcp.json` entry for this server alone to the clipboard.
 4. Add the entry to your MCP client and restart the client. MCP servers are only read at startup.
-5. Call `elin_instances`. If nothing is listening, call `elin_launch` to start the game through Steam.
+5. Call `elin_instances`. If nothing is listening, call `elin_launch` to start the game.
 
 "This folder" is the mod folder:
 
@@ -62,7 +63,7 @@ The project path is relative to the directory the MCP client starts the server i
 
 ## Agent skill
 
-[`skills/elin-runtime/SKILL.md`](skills/elin-runtime/SKILL.md) is an [Agent Skill](https://agentskills.io). It tells an agent how to go from a code change to evidence in the game, how to keep `elin_eval` from freezing the game, how to try and undo a patch, where to look up game code, and which log lines explain a mod that did not load. Clients that support skills load it only when a task calls for it.
+[`skills/elin-runtime/SKILL.md`](skills/elin-runtime/SKILL.md) is an [Agent Skill](https://agentskills.io). It tells an agent how to go from a code change to evidence in the game, how to write a test as one script, how to try and undo a patch, where to look up game code, and which log lines explain a mod that did not load. Clients that support skills load it only when a task calls for it.
 
 Copy the `elin-runtime` folder into your client's skills folder, or link it there so Workshop updates reach your agent:
 
@@ -88,17 +89,19 @@ The companion skill [`elin-modding`](https://github.com/Elin-Modding-Resources/E
 | Tool | What it does |
 |---|---|
 | `elin_instances` | Lists running instances with port, pid, scene, game version, and any fields other mods add |
-| `elin_eval` | Evaluates a C# script on the Unity main thread, using the game's own Roslyn |
+| `elin_eval` | Evaluates a C# script, or a `.cs` file, on the Unity main thread, using the game's own Roslyn. `await` works |
 | `elin_wait_eval` | Polls a C# expression until it is truthy, treating runtime exceptions as false |
 | `elin_command` | Runs an in-game console command, such as `mod.elin_dev true` or anything a mod registers |
 | `elin_state` | Returns scene, zone, and player as JSON, plus sections other mods add |
-| `elin_screenshot` | Captures the frame, saves the PNG, and returns it inline unless `inline=false` |
+| `elin_play` | Enters a throwaway save: a new game, or a copy of one of yours |
+| `elin_screenshot` | Captures the frame, also without a window, saves the PNG, and returns it inline unless `inline=false` |
 | `elin_hotload` / `elin_hotunload` | Compiles a `.cs` file or a source string in the game and loads it as a throwaway assembly |
 | `elin_logs` | Filters, tails, or groups the in-game log buffer |
 | `elin_wait_log` | Waits for a log line that matches a regex |
 | `elin_build` | Runs `dotnet build` and returns only the error and warning lines |
-| `elin_launch` | Starts the game through Steam, optionally inside a Sandboxie-Plus box |
-| `elin_kill` | Terminates one instance or all of them |
+| `elin_launch` | Starts the game through Steam, without a window (`headless`), from another build folder (`dir`), or inside a Sandboxie-Plus box |
+| `elin_kill` | Quits one instance, or all of them, and terminates what does not quit |
+| `elin_backup` | Backs up and restores the game's save and settings folders |
 
 Every tool that talks to the game takes an optional `instance` argument, described in [Several instances](#several-instances).
 
@@ -107,12 +110,28 @@ Every tool that talks to the game takes an optional `instance` argument, describ
 ### Check a change to your mod
 
 1. `elin_build` compiles the mod.
-2. `elin_kill`, then `elin_launch`. The game does not lock mod DLLs, so building while it runs works, but the running game keeps the old code until it restarts.
-3. Load a save if the change needs one (see [Recipes](#recipes)).
+2. `elin_kill`, then `elin_launch`. The game does not lock mod DLLs, so building while it runs works, but the running game keeps the old code until it restarts. `headless=true` starts it without a window, so it stays out of your way.
+3. `elin_play` if the change needs a player or a zone. It takes about two seconds.
 4. Trigger the code path with `elin_eval` or `elin_command`. Confirm it with `elin_wait_log`, `elin_eval`, or `elin_screenshot`.
 5. `elin_logs level="Warning" group=true` shows every repeated warning and error at a glance.
 
-Most zone changes autosave. Moving the player around in someone's main save changes that save, so use a throwaway save for tests.
+`elin_play` never writes to your saves. It creates a new game, or copies the save you name, into `Save/rmcp_<port>`, and deletes that folder at the next `elin_play` and on `elin_kill`. After a crash or a forced kill the folder stays until the next `elin_play`. Unsaved progress in a save that is open when `elin_play` runs is lost. If you load a real save yourself, remember that most zone changes autosave.
+
+Settings are shared: the game writes `config.txt` and other files in the same `Save` folder whatever save is loaded. For a test that changes them, `elin_backup action="take"` first, and `action="restore"` after `elin_kill`. Restoring puts the folders back exactly and keeps what was there in another backup.
+
+### Run without a window
+
+`elin_launch headless=true` starts `Elin.exe -batchmode` directly, not through Steam, although Steam has to be running. The game runs as usual, and `elin_screenshot` renders the map and the UI for the shot. Three things differ:
+
+- Windows drawn with Unity's IMGUI (`OnGUI`), such as some mods' popups, are missing from the screenshot.
+- There is no mouse or keyboard input. To click a button from code, set `EInput.skipFrame = 0;` first: the game counts it down only while its window has the focus.
+- The frame rate is whatever the game reaches, so wait for a condition instead of a number of frames.
+
+`dir` starts another build, such as a copy of the game or your own Unity build. This mod is copied into its `Package` folder when it is missing there or older.
+
+### When the game crashes
+
+A call that kills the game returns an error with the process id, the last lines of `Player.log` before the crash, and the crash report folder. A stack overflow in Mono is such a case: no exception, the process is gone.
 
 ### Try a patch without rebuilding
 
@@ -141,7 +160,7 @@ Undo a patch with the instance method `UnpatchSelf()`. Never call the static `Ha
 
 If `EScriptLoad()` throws, `elin_hotload` returns an error with the real exception and stack trace, and the patch is probably not applied. Compile errors come back with line numbers.
 
-Mono cannot unload assemblies, so every load stays in memory until the game restarts, even after `elin_hotunload`. Loading a name that is already loaded is refused. To try a fixed version, `elin_hotunload` the old one and load again without `name`: the default name carries a millisecond timestamp. `elin_hotunload` only accepts names that `elin_hotload` loaded in the current game session.
+To try a fixed version, `elin_hotload` the same file again: the previous version is unloaded first. Source passed as a string has no file to match, so `elin_hotunload` the old one yourself. Mono cannot unload assemblies, so every load stays in memory until the game restarts. Loading a `name` that is already loaded is refused; the default name carries a millisecond timestamp. `elin_hotunload` only accepts names that `elin_hotload` loaded in the current game session.
 
 `elin_hotload` takes source, not a built DLL. To test your built mod, restart the game.
 
@@ -164,30 +183,45 @@ Older stable builds of the game log fewer of these lines. In that case read `Pla
 
 ## elin_eval reference
 
-- The game is frozen while a script runs. Do not `await`, and do not loop waiting for game state inside a script. Use `elin_wait_eval` to poll instead.
+- Scripts run on the main thread. Use `await` for anything that takes time, and the game keeps running meanwhile: `await UniTask.Delay(500);`, `await UniTask.WaitUntil(() => EClass.pc.hp < 10).Timeout(TimeSpan.FromSeconds(5));`, or an async method of the game or a mod. A loop that waits without `await` freezes the game, and `.Result` or `.Wait()` on an async call hangs it for good.
+- A script that returns a `Task` or `UniTask` replies when it is done, with its result.
+- `file` takes a `.cs` file instead of `code`. A script can declare its own methods and types, so a whole test fits in one file (see [Recipes](#recipes)).
 - A call that times out on the client side still runs to completion in the game, so do not blindly retry scripts with side effects.
 - The last expression is the result, or use `return x;`.
 - Strings, bools, and numbers come back as they are. Integers beyond 2^53, decimals, and anything else come back as text, so serialize structure yourself with `JsonConvert.SerializeObject(...)`.
 - Game statics must be qualified: `EClass.pc`, `EClass._zone`, `EClass.game`, `EClass.core`.
-- Default usings are System, System.Linq, System.Collections.Generic, System.IO, System.Reflection, UnityEngine, HarmonyLib, Newtonsoft.Json, and EModding.
+- Default usings are System, System.Linq, System.Collections.Generic, System.IO, System.Reflection, UnityEngine, UnityEngine.UI, HarmonyLib, Newtonsoft.Json, Cysharp.Threading.Tasks, and EModding.
 - `Task` resolves to the game's own AI class `Task`. Write `System.Threading.Tasks.Task` when you mean the BCL type.
-- Public types of any loaded mod work by full name. Internal ones need `AccessTools` and reflection.
+- Public types of any loaded mod work by full name. Internal ones need `AccessTools` and reflection. Types from `elin_hotload` are not visible.
 - `Script["key"] = value` persists across calls. Values are `object`, so cast when reading them back.
+- A script that starts with a preprocessor directive, such as `#nullable enable`, has to write `using Cysharp.Threading.Tasks;` itself.
 - Compile errors come back with line numbers, and runtime exceptions come back with stack traces.
 
 ### Recipes
 
-List saves, then load one:
+A test as one script, run with `elin_eval file="test.cs"`:
 
 ```csharp
-JsonConvert.SerializeObject(GameIO.GetGameList(CorePath.RootSave).Select(g => new { g.id, g.pcName, g.zoneName }))
+var log = new List<string>();
+void Check(string what, bool ok) => log.Add($"{(ok ? "ok  " : "FAIL")} {what}");
+
+var sword = ThingGen.Create("sword");
+EClass.pc.Pick(sword);
+Check("picked up", sword.parent == EClass.pc);
+
+var hp = EClass.pc.hp;
+EClass.pc.DamageHP(5);
+await UniTask.WaitUntil(() => EClass.pc.hp < hp).Timeout(TimeSpan.FromSeconds(3));
+Check("took damage", true);
+
+return string.Join("\n", log);
 ```
+
+List the saves `elin_play` can copy. A local save wins over a cloud save with the same id:
 
 ```csharp
-Game.Load("<id>", false); return "loading";
+JsonConvert.SerializeObject(GameIO.GetGameList(CorePath.RootSave).Concat(GameIO.GetGameList(CorePath.RootSaveCloud)).Select(g => new { g.id, g.pcName, g.zoneName }))
 ```
-
-Then `elin_wait_eval` with `EClass.core.IsGameStarted`.
 
 Get the exact signatures of a method in the installed game version, including overloads declared on base classes and the parameter names that Harmony injects by:
 
@@ -202,6 +236,36 @@ JsonConvert.SerializeObject(new { EClass.pc.Name, EClass.pc.hp, EClass.pc.MaxHP,
 ```
 
 Turn on the game's debug cheats without restarting with `elin_command "mod.elin_dev true"`.
+
+## From a shell or Python
+
+The bridge runs any tool from the command line, which helps when a session started before the MCP server was configured, in scripts, and in CI:
+
+```bash
+elin() { node "<this folder>/bridge/elin-mcp.mjs" "$@"; }
+elin launch --headless
+elin play world_1
+elin eval "EClass.pc.Name"
+elin eval --file test.cs
+elin logs --level Warning --group
+elin kill
+```
+
+The names are the tool names without `elin_`, the options are the tool arguments. The bare value fills the main argument (`code`, `cmd`, `file`, `save`, ...), and `-` reads it from stdin. The text goes to stdout, in full. `--json` prints the value of `eval`, `state`, and `play` as JSON, so that `null` and the text `"null"` differ. A failed tool prints to stderr and exits with 1, a wrong command line with 2.
+
+`bridge/elin.py` wraps the same commands for Python 3.9 or newer, without packages to install:
+
+```python
+import sys; sys.path.insert(0, r"<this folder>/bridge")
+import elin
+
+elin.launch(headless=True)
+elin.play()
+assert elin.eval("EClass.pc.hp") > 0
+elin.kill()
+```
+
+`elin.eval` returns strings, numbers, booleans, and `None` as they are in C#. A script that returns `JsonConvert.SerializeObject(...)` returns text, so pass it to `json.loads`. A failed tool raises `elin.Error`.
 
 ## Looking up game code
 
@@ -273,6 +337,7 @@ BaseModManager.SubscribeEvent<IDictionary<string, object?>>("runtimemcp.state", 
 
 | Symptom | Cause and fix |
 |---|---|
+| `elin_instances` shows `MISMATCH` | The mod in the game and the bridge your client starts are different versions, usually because one of them is an old copy. Update the older one, then restart the game and the client. |
 | `elin_instances` finds nothing while the game runs | The mod is disabled in the mod list, or `Enabled = false` under `[Listener]` in `BepInEx/config/dk.elinplugins.runtimemcp.cfg`. The game log says `listening on 127.0.0.1:<port>` when the listener is up. |
 | The game does not start after installing | Look for `does not parse` in `Player.log`. A mod with a broken `package.xml` stops the game from starting. |
 | The MCP client shows no `elin_*` tools | The client was not restarted after the config change, or `node` is not on its PATH. Run `node "<bridge path>" --help` in a terminal to check. |
@@ -294,7 +359,8 @@ The in-game listener speaks newline-delimited JSON, one request per line:
 
 | Op | Args |
 |---|---|
-| `hello`, `state`, `ping` | none |
+| `hello`, `state`, `ping`, `quit` | none |
+| `play` | `save` |
 | `command` | `cmd` |
 | `eval` | `code` |
 | `screenshot` | `scale` |
@@ -302,7 +368,7 @@ The in-game listener speaks newline-delimited JSON, one request per line:
 | `unload` | `name` |
 | `log` | `after`, `limit` |
 
-`log` and `ping` are answered from the socket thread. Every other op runs on the main thread. A connection whose first line does not start with `{` is closed without a reply, so a browser cannot smuggle a request in an HTTP body.
+`log` and `ping` are answered from the socket thread. Every other op runs on the main thread. `eval`, `play`, and `screenshot` may reply some frames later, and other requests are served in between. A connection whose first line does not start with `{` is closed without a reply, so a browser cannot smuggle a request in an HTTP body.
 
 ## Security
 

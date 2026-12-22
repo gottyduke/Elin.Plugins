@@ -11,7 +11,7 @@ internal static class ModInfo
 {
     internal const string Guid = "dk.elinplugins.runtimemcp";
     internal const string Name = "Elin Runtime MCP";
-    internal const string Version = "1.0.0";
+    internal const string Version = "1.1.0";
 }
 
 [BepInPlugin(ModInfo.Guid, ModInfo.Name, ModInfo.Version)]
